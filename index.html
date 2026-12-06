@@ -80,7 +80,7 @@
             box-shadow: inset 0 0 0 1px rgba(63, 75, 73, 0.08);
             font-size: 12px; line-height: 16px; font-weight: 500; white-space: nowrap;
         }
-        .tape .tape-time { font-family: 'IBM Plex Mono', monospace; font-weight: 400; font-variant-numeric: tabular-nums; }
+        .tape .tape-time { font-weight: 400; font-variant-numeric: tabular-nums; }
 
         /* Checking a step off: the circle settles, the tick draws, one soft ring, the line strikes through */
         .check-pop { animation: checkPop 0.24s cubic-bezier(0.2, 0, 0, 1), checkRing 0.5s cubic-bezier(0.2, 0, 0, 1); }
@@ -105,6 +105,12 @@
         .page-forward-leave-to { opacity: 0; transform: translateX(-8px); }
         .page-back-enter-from { opacity: 0; transform: translateX(-20px); }
         .page-back-leave-to { opacity: 0; transform: translateX(8px); }
+        .sheet-enter-active, .sheet-leave-active { transition: opacity 0.24s cubic-bezier(0.2, 0, 0, 1); }
+        .sheet-enter-from, .sheet-leave-to { opacity: 0; }
+        .sheet-enter-active .sheet-panel { transition: transform 0.24s cubic-bezier(0.2, 0, 0, 1); }
+        .sheet-leave-active .sheet-panel { transition: transform 0.16s cubic-bezier(0.4, 0, 1, 1); }
+        .sheet-enter-from .sheet-panel, .sheet-leave-to .sheet-panel { transform: translateY(8px) scale(0.97); }
+        @media (prefers-reduced-motion: reduce) { .sheet-enter-from .sheet-panel, .sheet-leave-to .sheet-panel { transform: none; } }
         .page-fade-enter-active { transition: opacity 0.18s cubic-bezier(0.2, 0, 0, 1); }
         .page-fade-leave-active { transition: opacity 0.09s cubic-bezier(0.4, 0, 1, 1); }
         .page-fade-enter-from, .page-fade-leave-to { opacity: 0; }
@@ -124,7 +130,7 @@
         <header class="bg-brand h-14 flex items-center justify-between px-5 sticky top-0 z-30">
             <button @click="resetApp" class="flex items-center gap-2 text-white/90 hover:text-white transition-colors cursor-pointer">
                 <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
-                <span class="text-sm font-medium">Central Sunday set-up</span>
+                <span class="text-sm font-medium">Central Sunday Set-Up</span>
             </button>
             <img
                 src="Slide2.svg"
@@ -258,21 +264,23 @@
             <p class="text-[13px] text-ink-3 mb-1">Training library</p>
             <h1 class="text-2xl font-semibold text-ink mb-6">Video tutorials</h1>
 
-            <section v-for="group in tutorialGroups" :key="group.label" class="mb-8 last:mb-0">
-                <h2 class="text-[13px] font-medium text-ink-2 mb-2 px-1">{{ group.label }} <span class="font-mono text-ink-3 font-normal tnum ml-1">{{ group.videos.length }}</span></h2>
-                <div class="bg-surface border border-line rounded-2xl divide-y divide-[rgba(28,32,30,0.07)] overflow-hidden">
-                    <button v-for="video in group.videos" :key="video.id" @click="playVideo(video.id)" class="w-full p-3 flex items-center gap-3 text-left hover:bg-canvas/70 transition-colors cursor-pointer group">
-                        <div class="relative w-24 h-[54px] rounded-lg overflow-hidden bg-canvas shrink-0">
-                            <img :src="'https://img.youtube.com/vi/' + video.id + '/mqdefault.jpg'" :alt="''" class="w-full h-full object-cover" onerror="this.style.display='none'" />
+            <!-- One swipeable row per topic, same cards as the practice carousel -->
+            <section v-for="group in tutorialGroups" :key="group.label" class="mb-8 last:mb-0 -mx-5">
+                <div class="flex items-baseline justify-between px-6 mb-3">
+                    <h2 class="text-[13px] font-medium text-ink-2">{{ group.label }}</h2>
+                    <span class="text-xs text-ink-3 tnum">{{ group.videos.length }} videos</span>
+                </div>
+                <div class="flex items-start gap-3 overflow-x-auto snap-x snap-mandatory no-scrollbar px-5 pb-1 scroll-px-5">
+                    <button v-for="video in group.videos" :key="video.id" @click="playVideo(video.id)" class="snap-start shrink-0 w-[42%] flex flex-col justify-start text-left group cursor-pointer">
+                        <div class="relative aspect-video rounded-xl overflow-hidden bg-ink/[0.06] border border-line">
+                            <img :src="'https://img.youtube.com/vi/' + video.id + '/mqdefault.jpg'" alt="" class="w-full h-full object-cover" onerror="this.style.display='none'" />
                             <div class="absolute inset-0 flex items-center justify-center">
-                                <div class="w-7 h-7 rounded-full bg-ink/70 group-hover:bg-ink/85 flex items-center justify-center transition-colors">
-                                    <svg class="w-3 h-3 text-white ml-0.5" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                                <div class="w-8 h-8 rounded-full bg-ink/70 group-hover:bg-ink/85 flex items-center justify-center transition-colors">
+                                    <svg class="w-3.5 h-3.5 text-white ml-0.5" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
                                 </div>
                             </div>
                         </div>
-                        <div class="flex-1 min-w-0">
-                            <h3 class="text-[15px] text-ink leading-5 line-clamp-2">{{ video.title }}</h3>
-                        </div>
+                        <h3 class="mt-2 px-1 text-[13px] text-ink leading-5 line-clamp-2">{{ video.title }}</h3>
                     </button>
                 </div>
             </section>
@@ -303,7 +311,7 @@
             <div v-if="filteredDocuments.length" class="bg-surface border border-line rounded-2xl divide-y divide-[rgba(28,32,30,0.07)] overflow-hidden">
                 <button v-for="doc in filteredDocuments" :key="doc.id" @click="previewPdf(doc)" class="w-full px-4 py-3 flex items-center gap-3 text-left hover:bg-canvas/70 transition-colors cursor-pointer">
                     <div class="w-9 h-11 rounded-md bg-canvas border border-line flex items-end justify-center pb-1.5 shrink-0">
-                        <span class="font-mono text-[10px] leading-none text-ink-2">{{ doc.filename.toLowerCase().endsWith('.pdf') ? 'PDF' : 'DOC' }}</span>
+                        <span class="font-medium text-[11px] leading-none text-ink-2">{{ doc.filename.toLowerCase().endsWith('.pdf') ? 'PDF' : 'DOC' }}</span>
                     </div>
                     <div class="flex-1 min-w-0">
                         <h3 class="text-[15px] text-ink leading-5 truncate">{{ doc.title }}</h3>
@@ -401,7 +409,7 @@
             <!-- SCREEN: CHECKLIST -->
             <div class="sticky top-14 bg-canvas/95 backdrop-blur-md border-b border-line z-20 px-5 pt-3 pb-4">
                 <div class="flex items-center justify-between mb-3">
-                    <button @click="screen = 'streaming'" class="flex items-center gap-1 text-sm text-ink-2 hover:text-ink transition-colors cursor-pointer w-16">
+                    <button @click="screen = 'streaming'" class="flex items-center gap-1 text-sm text-ink-2 hover:text-ink transition-colors cursor-pointer w-24">
                         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
                         Back
                     </button>
@@ -409,7 +417,15 @@
                         <p class="text-[15px] font-medium text-ink leading-5">{{ roleLabel }}</p>
                         <p class="text-xs text-ink-3 leading-4">{{ currentName }} · {{ streaming === 'yes' ? 'Streaming' : 'In-house only' }}</p>
                     </div>
-                    <div class="w-16 text-right font-mono text-[13px] text-ink-2 tnum">{{ checkedSteps.length }}/{{ totalSteps }}</div>
+                    <div class="w-24 flex items-center justify-end gap-1">
+                        <template v-if="!confirmClear">
+                            <span class="text-[13px] text-ink-2 tnum">{{ checkedSteps.length }}/{{ totalSteps }}</span>
+                            <button @click="checkedSteps.length && clearChecklist()" :aria-disabled="!checkedSteps.length" aria-label="Clear checklist" title="Clear checklist" :class="['w-8 h-8 -mr-2 flex items-center justify-center rounded-lg transition-colors', checkedSteps.length ? 'text-ink-2 hover:text-ink hover:bg-ink/[0.05] cursor-pointer' : 'text-ink-3 opacity-40 cursor-default']">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                            </button>
+                        </template>
+                        <button v-else @click="clearChecklist" class="h-8 px-2.5 -mr-1 rounded-lg bg-alert-soft text-alert text-[13px] font-medium whitespace-nowrap animate-fade-in cursor-pointer">Clear all?</button>
+                    </div>
                 </div>
                 <div class="h-1.5 bg-ink/[0.08] rounded-full overflow-hidden">
                     <div class="h-full bg-brand rounded-full transition-[width] duration-300 ease-out" :style="{ width: progressPercentage + '%' }"></div>
@@ -425,11 +441,10 @@
                             <span>{{ bandParts(band.label).name }}</span>
                         </span>
                         <span class="flex-1 h-px bg-line"></span>
-                        <span :class="['font-mono text-xs tnum transition-colors duration-300', bandDoneCount(band) === band.steps.length ? 'text-brand-ink' : 'text-ink-3']">{{ bandDoneCount(band) }}/{{ band.steps.length }}</span>
+                        <span :class="['text-xs tnum transition-colors duration-300', bandDoneCount(band) === band.steps.length ? 'text-brand-ink' : 'text-ink-3']">{{ bandDoneCount(band) }}/{{ band.steps.length }}</span>
                         <svg class="w-4 h-4 text-ink-3 group-hover:text-ink-2 transition-[transform,color] duration-200 ease-out" :style="{ transform: collapsedBands[band.label] ? 'rotate(0deg)' : 'rotate(-180deg)' }" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
                     </button>
 
-                    <p v-if="band === goTimeBand && !goTimeStepsCompleted" class="px-1 -mt-1 mb-3 text-[13px] leading-5 text-ink-3">Busy? Tick these off when you get a moment. You can tell us when you actually finished.</p>
                     <div class="grid transition-[grid-template-rows] duration-300 ease-out" :class="collapsedBands[band.label] ? 'grid-rows-[0fr]' : 'grid-rows-[1fr]'" :inert="!!collapsedBands[band.label]">
                     <div class="overflow-hidden">
                     <div :class="['flex flex-col gap-2 pb-px transition-[opacity,transform] duration-200 ease-out', collapsedBands[band.label] ? 'opacity-0 -translate-y-1' : 'opacity-100 translate-y-0']">
@@ -479,6 +494,10 @@
                                                         <svg v-else class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="16" y2="12"/><line x1="12" x2="12.01" y1="8" y2="8"/></svg>
                                                         {{ getDrawerButtonLabel(step) }}
                                                     </button>
+                                                    <button v-if="step.why && getDrawerButtonLabel(step) !== 'Why?'" @click.stop="openTroubleshooter(step)" class="inline-flex items-center gap-2 h-8 px-3 rounded-lg border border-line bg-surface text-ink-2 hover:text-ink hover:border-ink/20 text-[13px] font-medium transition-colors cursor-pointer">
+                                                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" x2="12.01" y1="17" y2="17"/></svg>
+                                                        Why?
+                                                    </button>
                                                 </div>
                                             </div>
                                         </div>
@@ -488,6 +507,24 @@
                         </div>
                     </div>
                     </div>
+                    </div>
+                </section>
+
+                <!-- Coming up after setup -->
+                <section v-if="goTimeSteps.length" class="mt-8">
+                    <div class="flex items-center gap-3 mb-3 px-1">
+                        <span class="tape opacity-70"><span class="tape-time">9:40–9:50</span><span>Going live</span></span>
+                        <span class="flex-1 h-px bg-line"></span>
+                        <span class="text-xs text-ink-3">After setup</span>
+                    </div>
+                    <div class="rounded-xl border border-dashed border-ink/20 px-4 py-3">
+                        <p class="text-[13px] leading-5 text-ink-2 mb-2">{{ goTimeSteps.length }} more steps open up when you finish setup</p>
+                        <ul class="flex flex-col gap-1.5">
+                            <li v-for="s in goTimeSteps" :key="s.id" class="flex items-start gap-2.5 text-[13px] leading-5 text-ink-3">
+                                <span class="w-3.5 h-3.5 mt-0.5 rounded-full border border-ink/20 shrink-0"></span>
+                                <span>{{ s.text }}</span>
+                            </li>
+                        </ul>
                     </div>
                 </section>
 
@@ -502,48 +539,144 @@
             </div>
         </main>
 
-        <main v-else-if="screen === 'summary'" class="flex flex-col flex-1 px-5 pt-10 pb-8">
-            <!-- SCREEN: SUMMARY -->
-            <p class="text-[13px] text-brand-ink font-medium mb-1">Setup complete</p>
-            <h1 class="text-2xl font-semibold text-ink mb-6">{{ roleLabel }} is set up</h1>
-
-            <!-- Moment: the setup report slip -->
-            <div class="bg-surface border border-line rounded-2xl overflow-hidden shadow-[0_1px_2px_rgba(28,32,30,0.04),0_8px_24px_-12px_rgba(28,32,30,0.12)]">
-                <div class="flex items-center justify-between px-5 pt-5 pb-4">
-                    <span class="tape">Setup report</span>
-                    <span class="font-mono text-xs text-ink-3 tnum">{{ todayLabel }}</span>
-                </div>
-                <dl class="px-5 pb-2 text-[15px]">
-                    <div class="flex justify-between gap-4 py-3 border-t border-dashed border-ink/15">
-                        <dt class="text-ink-3">Operator</dt><dd class="text-ink font-medium">{{ currentName }}</dd>
-                    </div>
-                    <div class="flex justify-between gap-4 py-3 border-t border-dashed border-ink/15">
-                        <dt class="text-ink-3">Role</dt><dd class="text-ink">{{ roleLabel }} · {{ streaming === 'yes' ? 'Streaming' : 'In-house' }}</dd>
-                    </div>
-                    <div class="flex justify-between gap-4 py-3 border-t border-dashed border-ink/15">
-                        <dt class="text-ink-3">Started</dt><dd class="text-ink font-mono tnum">{{ clock(startedAt) || '–' }}</dd>
-                    </div>
-                    <div class="flex justify-between gap-4 py-3 border-t border-dashed border-ink/15">
-                        <dt class="text-ink-3">Setup time</dt>
-                        <dd class="text-ink text-right"><span class="tnum">{{ formattedTime }}</span><span class="block text-[13px] text-ink-3 tnum">{{ prepDoneAt ? 'Finished ' + clock(prepDoneAt) + ' · ' + speedRating : 'Not finished' }}</span></dd>
-                    </div>
-                    <div class="flex justify-between gap-4 py-3 border-t border-dashed border-ink/15">
-                        <dt class="text-ink-3">Steps completed</dt><dd class="text-ink font-mono tnum">{{ checkedSteps.length }} of {{ totalSteps }}</dd>
-                    </div>
-                </dl>
-            </div>
-
-            <div class="mt-auto pt-10 flex flex-col gap-3">
-                <button @click="resetApp" class="w-full h-12 bg-brand hover:bg-brand-ink text-white text-[15px] font-medium rounded-xl transition-colors cursor-pointer">
-                    Back to menu
+        <main v-else-if="screen === 'ready'" class="flex flex-col flex-1 px-5 pt-8 pb-8">
+            <!-- SCREEN: BEFORE THE SERVICE -->
+            <div class="flex items-center justify-between mb-1">
+                <p class="text-[13px] text-ink-3">{{ roleLabel }} · {{ currentName }}</p>
+                <button @click="showReport = true" class="flex items-center gap-1 text-[13px] text-ink-2 hover:text-ink transition-colors cursor-pointer">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                    Setup report
                 </button>
-                <button @click="copyReport" :class="['w-full h-10 rounded-xl text-[13px] flex items-center justify-center gap-2 transition-colors cursor-pointer', copySuccess ? 'text-brand-ink' : 'text-ink-3 hover:text-ink-2']">
-                    <svg v-if="copySuccess" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                    <svg v-else class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-                    {{ copySuccess ? 'Report copied' : 'Copy report' }}
+            </div>
+            <p class="mt-1 text-[15px] leading-6 text-ink-2">Maybe practise some things while you wait</p>
+
+            <!-- Practice videos: swipe through, most useful first -->
+            <section class="mt-8 -mx-5">
+                <div class="flex items-baseline justify-between px-6 mb-3">
+                    <h2 class="text-[13px] font-medium text-ink-2">Watch before 9:40</h2>
+                    <span class="text-xs text-ink-3 tnum">{{ practiceVideos.length }} videos</span>
+                </div>
+                <div class="flex items-start gap-3 overflow-x-auto snap-x snap-mandatory no-scrollbar px-5 pb-1 scroll-px-5">
+                    <button v-for="video in practiceVideos" :key="video.id" @click="playVideo(video.id)" class="snap-start shrink-0 w-[42%] flex flex-col justify-start text-left group cursor-pointer">
+                        <div class="relative aspect-video rounded-xl overflow-hidden bg-ink/[0.06] border border-line">
+                            <img :src="'https://img.youtube.com/vi/' + video.id + '/mqdefault.jpg'" alt="" class="w-full h-full object-cover" onerror="this.style.display='none'" />
+                            <div class="absolute inset-0 flex items-center justify-center">
+                                <div class="w-8 h-8 rounded-full bg-ink/70 group-hover:bg-ink/85 flex items-center justify-center transition-colors">
+                                    <svg class="w-3.5 h-3.5 text-white ml-0.5" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                                </div>
+                            </div>
+                        </div>
+                        <h3 class="mt-2 px-1 text-[13px] text-ink leading-5 line-clamp-2">{{ video.title }}</h3>
+                    </button>
+                    <a v-if="role === 'audio'" href="https://vabudar.github.io/EQ-Simulator/" target="_blank" rel="noopener noreferrer" class="snap-start shrink-0 w-[42%] flex flex-col justify-start text-left">
+                        <div class="aspect-video rounded-xl bg-canvas border border-line flex flex-col items-center justify-center gap-2 text-ink-2">
+                            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22v-7"/><path d="M4 11V2"/><path d="M12 22v-4"/><path d="M12 14V2"/><path d="M20 22v-9"/><path d="M20 9V2"/><line x1="2" x2="6" y1="11" y2="11"/><line x1="10" x2="14" y1="14" y2="14"/><line x1="18" x2="22" y1="9" y2="9"/></svg>
+                            <span class="text-[13px]">Opens in a new tab</span>
+                        </div>
+                        <h3 class="mt-2 px-1 text-[13px] text-ink leading-5">EQ simulator</h3>
+                    </a>
+                </div>
+            </section>
+
+            <!-- Going-live steps: a reminder list, not timed or reported -->
+            <section v-if="goTimeSteps.length" class="mt-10">
+                <div class="flex items-center gap-3 mb-3 px-1">
+                    <span class="tape"><span class="tape-time">9:40–9:50</span><span>Going live</span></span>
+                    <span class="flex-1 h-px bg-line"></span>
+                    <span :class="['text-xs tnum transition-colors duration-300', goTimeChecked.length === goTimeSteps.length ? 'text-brand-ink' : 'text-ink-3']">{{ goTimeChecked.length }}/{{ goTimeSteps.length }}</span>
+                </div>
+                <div class="flex flex-col gap-2">
+                    <div v-for="step in goTimeSteps" :key="step.id" @click="toggleGoTime(step.id)"
+                         :class="['rounded-xl border p-4 flex items-start gap-3 cursor-pointer transition-colors duration-200 ease-out', goTimeChecked.includes(step.id) ? 'bg-transparent border-line' : 'bg-surface border-line hover:border-ink/20']">
+                        <span :class="['w-6 h-6 rounded-full border-[1.5px] shrink-0 flex items-center justify-center transition-colors duration-150 ease-out', goTimeChecked.includes(step.id) ? 'bg-brand border-brand text-white check-pop' : 'border-ink/25 bg-surface']">
+                            <svg v-if="goTimeChecked.includes(step.id)" class="w-3.5 h-3.5 check-draw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                        </span>
+                        <div class="flex-1 min-w-0">
+                            <p :class="['text-[15px] leading-6 transition-colors duration-300 ease-out', goTimeChecked.includes(step.id) ? 'text-ink-3' : 'text-ink']"><span :class="['strike', goTimeChecked.includes(step.id) ? 'is-struck' : '']">{{ step.text }}</span></p>
+                            <p v-if="step.why && !goTimeChecked.includes(step.id)" class="mt-1 text-[13px] leading-5 text-ink-3">{{ step.why }}</p>
+                            <div v-if="(step.multiLink || flowchartsDatabase[step.id]) && !goTimeChecked.includes(step.id)" class="mt-3 flex flex-wrap gap-2">
+                                <button v-if="step.multiLink" @click.stop="openMultipleLinks(step.multiLink.urls)" class="inline-flex items-center gap-2 h-8 px-3 rounded-lg bg-brand-soft text-brand-ink text-[13px] font-medium hover:bg-[#DCE3E0] transition-colors cursor-pointer">
+                                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" x2="21" y1="14" y2="3"/></svg>
+                                    Open YouTube and the live page
+                                </button>
+                                <button v-if="flowchartsDatabase[step.id]" @click.stop="openTroubleshooter(step)" class="inline-flex items-center gap-2 h-8 px-3 rounded-lg border border-line bg-surface text-ink-2 hover:text-ink hover:border-ink/20 text-[13px] font-medium transition-colors cursor-pointer">
+                                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+                                    Troubleshoot
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+
+            <div class="mt-auto pt-10">
+                <button @click="resetApp" class="w-full h-12 border border-line text-ink-2 hover:text-ink hover:bg-surface text-[15px] rounded-xl transition-colors cursor-pointer">
+                    Back to menu
                 </button>
             </div>
         </main>
+        </transition>
+
+        <!-- OVERLAY: SETUP REPORT, shown over the going-live screen -->
+        <transition name="sheet">
+        <div v-if="showReport" class="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Setup report">
+            <div class="absolute inset-0 bg-ink/40" @click="showReport = false"></div>
+            <div class="sheet-panel relative bg-surface w-full max-w-[440px] rounded-2xl px-5 pt-6 pb-5 max-h-[88vh] overflow-y-auto shadow-[0_16px_48px_-12px_rgba(28,32,30,0.35)]">
+                <button @click="showReport = false" aria-label="Close" class="absolute top-4 right-4 w-8 h-8 bg-canvas hover:bg-ink/[0.08] text-ink-2 rounded-full flex items-center justify-center transition-colors cursor-pointer">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/></svg>
+                </button>
+                <p class="text-[13px] text-brand-ink font-medium mb-1">Setup complete</p>
+                <h2 class="text-2xl font-semibold text-ink mb-5">{{ roleLabel }} is set up</h2>
+
+                <!-- Moment: the setup report slip -->
+                <div class="bg-surface border border-line rounded-2xl overflow-hidden shadow-[0_1px_2px_rgba(28,32,30,0.04),0_8px_24px_-12px_rgba(28,32,30,0.12)]">
+                    <div class="flex items-center justify-between px-5 pt-5 pb-4">
+                        <span class="tape">Setup report</span>
+                        <span class="text-xs text-ink-3 tnum">{{ todayLabel }}</span>
+                    </div>
+                    <dl class="px-5 pb-2 text-[15px]">
+                        <div class="flex justify-between gap-4 py-3 border-t border-dashed border-ink/15">
+                                <dt class="text-ink-3">Operator</dt><dd class="text-ink font-medium">{{ currentName }}</dd>
+                        </div>
+                        <div class="flex justify-between gap-4 py-3 border-t border-dashed border-ink/15">
+                                <dt class="text-ink-3">Role</dt><dd class="text-ink">{{ roleLabel }} · {{ streaming === 'yes' ? 'Streaming' : 'In-house' }}</dd>
+                        </div>
+                        <div class="flex justify-between gap-4 py-3 border-t border-dashed border-ink/15">
+                                <dt class="text-ink-3">Started</dt><dd class="text-ink tnum">{{ clock(startedAt) || '–' }}</dd>
+                        </div>
+                        <div class="flex justify-between gap-4 py-3 border-t border-dashed border-ink/15">
+                                <dt class="text-ink-3">Setup time</dt>
+                                <dd class="text-ink text-right"><span class="tnum">{{ formattedTime }}</span><span class="block text-[13px] text-ink-3 tnum">{{ prepDoneAt ? 'Finished ' + clock(prepDoneAt) + ' · ' + speedRating : 'Not finished' }}</span></dd>
+                        </div>
+                        <div class="flex justify-between gap-4 py-3 border-t border-dashed border-ink/15">
+                                <dt class="text-ink-3">Steps completed</dt><dd class="text-ink tnum">{{ checkedSteps.length }} of {{ totalSteps }}</dd>
+                        </div>
+                    </dl>
+                </div>
+
+
+                <!-- Prompt: there's more to do -->
+                <div v-if="goTimeSteps.length" class="mt-4 rounded-xl bg-brand-soft p-4 flex items-start gap-3">
+                    <svg class="w-5 h-5 text-brand-ink shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    <div>
+                        <p class="text-[15px] font-medium text-brand-ink leading-6">{{ goTimeSteps.length }} more steps before the service</p>
+                        <p class="text-[13px] text-brand-ink/80 leading-5">Going live runs from 9:40 to 9:50. The steps are waiting underneath this report.</p>
+                    </div>
+                </div>
+
+                <div class="mt-6 flex flex-col gap-2">
+                    <button @click="showReport = false" class="w-full h-12 bg-brand hover:bg-brand-ink text-white text-[15px] font-medium rounded-xl transition-colors cursor-pointer">
+                        {{ goTimeSteps.length ? 'Show going-live steps' : 'See practice videos' }}
+                    </button>
+                    <button @click="copyReport" :class="['w-full h-10 rounded-xl text-[13px] flex items-center justify-center gap-2 transition-colors cursor-pointer', copySuccess ? 'text-brand-ink' : 'text-ink-3 hover:text-ink-2']">
+                        <svg v-if="copySuccess" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                        <svg v-else class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                        {{ copySuccess ? 'Report copied' : 'Copy report' }}
+                    </button>
+                </div>
+            </div>
+        </div>
         </transition>
 
         <!-- OVERLAY: HELP DRAWER -->
@@ -573,7 +706,7 @@
                             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
                             Previous
                         </button>
-                        <span class="font-mono text-xs text-ink-3 tnum">{{ currentHelpIndex + 1 }} of {{ helpSequence.length }}</span>
+                        <span class="text-xs text-ink-3 tnum">{{ currentHelpIndex + 1 }} of {{ helpSequence.length }}</span>
                         <button @click="navigateHelp(1)" :disabled="currentHelpIndex === helpSequence.length - 1" class="flex items-center gap-1 h-8 pl-2 text-[13px] text-ink-2 hover:text-ink disabled:opacity-30 transition-[color,opacity] cursor-pointer">
                             Next
                             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
@@ -612,7 +745,7 @@
                                     <h3 class="text-[15px] font-medium text-ink mb-1">Who's on band?</h3>
                                     <p class="text-[13px] text-ink-3 mb-3">Open the rota to see this week's team.</p>
                                     <button v-if="latestRotaPdf" @click="previewPdf(latestRotaPdf)" class="w-full h-11 px-4 rounded-lg bg-canvas hover:bg-ink/[0.07] text-ink text-[15px] flex items-center gap-3 transition-colors cursor-pointer">
-                                        <span class="font-mono text-[11px] text-ink-2">PDF</span>
+                                        <span class="font-medium text-[11px] text-ink-2">PDF</span>
                                         <span class="flex-1 text-left truncate">{{ latestRotaPdf.title }}</span>
                                         <svg class="w-4 h-4 text-ink-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
                                     </button>
@@ -678,7 +811,7 @@
                                 <div v-if="activeHelpStep.id === 'vis-6'" class="mb-4 shrink-0">
                                     <div class="rounded-2xl p-4 bg-[linear-gradient(180deg,#22252A_0%,#17191C_100%)] border border-black/60 shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_8px_24px_-12px_rgba(0,0,0,0.5)] text-white select-none">
                                         <div class="flex justify-between items-center mb-3">
-                                            <span class="font-mono text-[11px] text-white/50">Kramer VP-424</span>
+                                            <span class="text-[11px] text-white/50">VP-424 scaler</span>
                                             <button @click="toggleShowAll(!showAllRoutes)"
                                                     :class="['h-7 px-2.5 rounded-md text-xs border flex items-center gap-1.5 transition-colors cursor-pointer',
                                                              showAllRoutes ? 'bg-white/10 border-white/20 text-white' : 'bg-transparent border-white/10 text-white/60 hover:text-white']">
@@ -687,8 +820,8 @@
                                             </button>
                                         </div>
 
-                                        <p class="font-mono text-[11px] text-white/40 mb-1.5">Outputs</p>
-                                        <div class="grid grid-cols-5 text-center text-tape-ink font-medium text-[10px] leading-4 bg-tape rounded-[2px] py-1 mb-2">
+                                        <p class="text-[11px] text-white/40 mb-1.5">Outputs</p>
+                                        <div class="grid grid-cols-5 text-center text-tape-ink font-medium text-[11px] leading-4 bg-tape rounded-[2px] py-1 mb-2">
                                             <div>Proj</div><div>FBack</div><div>Distro</div><div>New proj</div><div>All</div>
                                         </div>
                                         <div class="grid grid-cols-5 gap-2 justify-items-center mb-5">
@@ -696,19 +829,19 @@
                                                     :aria-label="'Output ' + outNum"
                                                     class="w-11 h-11 rounded-lg bg-[#2A2E35] border border-black/50 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] hover:bg-[#30353D] flex flex-col items-center justify-center gap-1 transition-colors cursor-pointer">
                                                 <div :class="['w-4 h-3 rounded-[2px] transition-colors duration-150', getOutputLedClass(outNum)]"></div>
-                                                <span class="font-mono text-[10px] leading-none text-white/40">{{ outNum === 5 ? 'Off' : outNum }}</span>
+                                                <span class="text-[11px] leading-none text-white/50 tnum">{{ outNum === 5 ? 'Off' : outNum }}</span>
                                             </button>
                                         </div>
 
-                                        <p class="font-mono text-[11px] text-white/40 mb-1.5">Inputs</p>
+                                        <p class="text-[11px] text-white/40 mb-1.5">Inputs</p>
                                         <div class="grid grid-cols-5 gap-2 justify-items-center mb-2">
                                             <div v-for="inNum in 5" :key="'in-btn-' + inNum"
                                                  class="w-11 h-11 rounded-lg bg-[#2A2E35] border border-black/50 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] flex flex-col items-center justify-center gap-1">
                                                 <div :class="['w-4 h-3 rounded-[2px] transition-colors duration-150', getInputLedClass(inNum)]"></div>
-                                                <span class="font-mono text-[10px] leading-none text-white/40">{{ inNum === 5 ? 'Off' : inNum }}</span>
+                                                <span class="text-[11px] leading-none text-white/50 tnum">{{ inNum === 5 ? 'Off' : inNum }}</span>
                                             </div>
                                         </div>
-                                        <div class="grid grid-cols-5 text-center text-tape-ink font-medium text-[10px] leading-4 bg-tape rounded-[2px] py-1">
+                                        <div class="grid grid-cols-5 text-center text-tape-ink font-medium text-[11px] leading-4 bg-tape rounded-[2px] py-1">
                                             <div>iMac</div><div>Spare</div><div>Cam</div><div class="opacity-40">–</div><div>Off</div>
                                         </div>
                                     </div>
@@ -746,7 +879,7 @@
                                         </div>
                                         <p class="text-[15px] leading-6 text-ink">{{ currentWizardNode.text }}</p>
                                         <button v-if="matchedPdf" @click="previewPdf(matchedPdf)" class="mt-3 w-full h-10 px-3 rounded-lg bg-surface border border-line text-ink text-[13px] flex items-center gap-2 hover:border-ink/20 transition-colors cursor-pointer">
-                                            <span class="font-mono text-[11px] text-ink-2">PDF</span>
+                                            <span class="font-medium text-[11px] text-ink-2">PDF</span>
                                             <span class="flex-1 text-left truncate">{{ matchedPdf.title }}</span>
                                         </button>
                                     </div>
@@ -768,36 +901,6 @@
             </div>
         </div>
 
-        <!-- OVERLAY: WHEN DID GO-TIME FINISH -->
-        <div v-if="goTimeSheet" class="fixed inset-0 z-50 flex items-end justify-center">
-            <div class="absolute inset-0 bg-ink/40 animate-fade-in" @click="skipGoTimeSheet"></div>
-            <div class="relative bg-surface w-full max-w-[480px] rounded-t-[20px] px-5 pt-6 pb-8 shadow-[0_-8px_32px_rgba(28,32,30,0.16)] animate-slide-up">
-                <h2 class="text-lg font-semibold text-ink leading-6">When did go-time finish?</h2>
-                <p class="text-[15px] leading-6 text-ink-2 mt-1 mb-5">{{ goTimeSheetSteps.length ? 'Tick what you did, and roughly when you finished.' : 'You ticked these after the service started. Roughly when were they all done?' }}</p>
-
-                <div v-if="goTimeSheetSteps.length || goTimeBand.steps.some(s => !checkedSteps.includes(s.id))" class="rounded-xl border border-line divide-y divide-[rgba(28,32,30,0.07)] mb-5 overflow-hidden">
-                    <button v-for="s in goTimeBand.steps.filter(s => !checkedSteps.includes(s.id))" :key="s.id" @click="toggleGoTimeSheetStep(s.id)" class="w-full px-4 py-3 flex items-start gap-3 text-left cursor-pointer">
-                        <span :class="['w-5 h-5 mt-0.5 rounded-full border-[1.5px] shrink-0 flex items-center justify-center transition-colors', goTimeSheetSteps.includes(s.id) ? 'bg-brand border-brand text-white' : 'border-ink/25']">
-                            <svg v-if="goTimeSheetSteps.includes(s.id)" class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                        </span>
-                        <span class="text-[15px] leading-6 text-ink">{{ s.text }}</span>
-                    </button>
-                </div>
-
-                <label class="block text-[13px] font-medium text-ink-2 mb-2" for="goTimeFinish">Finished at</label>
-                <div class="flex gap-2 mb-6">
-                    <input id="goTimeFinish" v-model="goTimeSheetTime" type="time" class="flex-1 min-w-0 h-12 px-4 bg-canvas border border-line rounded-xl font-mono text-[15px] text-ink tnum focus:outline-none focus:border-brand transition-colors" />
-                    <button @click="goTimeSheetTime = goTimeWindow().endLabel.padStart(5, '0')" class="h-12 px-3 rounded-xl border border-line text-[13px] text-ink-2 hover:text-ink transition-colors cursor-pointer">{{ goTimeWindow().endLabel }}, as planned</button>
-                    <button @click="setGoTimeSheetNow" class="h-12 px-3 rounded-xl border border-line text-[13px] text-ink-2 hover:text-ink transition-colors cursor-pointer">Now</button>
-                </div>
-
-                <div class="flex flex-col gap-2">
-                    <button @click="saveGoTimeSheet" :disabled="!goTimeSheetTime" class="w-full h-12 rounded-xl bg-brand hover:bg-brand-ink disabled:opacity-40 text-white text-[15px] font-medium transition-colors cursor-pointer">{{ goTimeSheet === 'finish' ? 'Save and finish' : 'Save' }}</button>
-                    <button @click="skipGoTimeSheet" class="w-full h-12 rounded-xl text-[15px] text-ink-2 hover:text-ink transition-colors cursor-pointer">{{ goTimeSheet === 'finish' ? 'Finish without go-time' : 'Not yet' }}</button>
-                </div>
-            </div>
-        </div>
-
         <!-- OVERLAY: PDF VIEWER -->
         <div v-if="activePdf" :class="['fixed inset-0 z-50 flex items-center justify-center animate-fade-in', pdfFullscreen ? 'bg-black' : 'p-4 bg-ink/60']">
             <div class="absolute inset-0" @touchmove.prevent @click="activePdf = null"></div>
@@ -805,7 +908,7 @@
             <div :class="['bg-surface overflow-hidden flex flex-col shadow-[0_16px_48px_rgba(0,0,0,0.3)] relative z-10 transition-[border-radius] duration-200', pdfFullscreen ? 'w-full h-full rounded-none' : 'w-full max-w-[460px] h-[85vh] rounded-2xl']">
                 <div class="bg-ink text-white px-4 h-12 flex items-center justify-between shrink-0">
                     <div class="flex items-center gap-2 min-w-0 pr-2">
-                        <span class="font-mono text-[11px] text-white/50">{{ activePdf.filename.toLowerCase().endsWith('.pdf') ? 'PDF' : 'DOC' }}</span>
+                        <span class="text-[11px] text-white/50">{{ activePdf.filename.toLowerCase().endsWith('.pdf') ? 'PDF' : 'DOC' }}</span>
                         <span class="text-[13px] font-medium truncate">{{ activePdf.title }}</span>
                     </div>
                     <div class="flex items-center gap-1 shrink-0">
@@ -941,8 +1044,13 @@
                 { id: 'vis-s-2', text: 'On Streaming Mac: Set up the stream in Boxcast', branch: 'yes' },
                 { id: 'vis-s-3', text: 'On Streaming Mac: Open ATEM switcher software', branch: 'yes' },
                 { id: 'vis-9', text: 'Set up your camera presets on the camera switcher', note: "Make sure you know which preset is which. General rule of thumb for both cameras: Preacher on 1, Band on 2, Cong on 3 and Something special on 4." }
-                ]},
-                { label: '9:40 — 9:50 · Go-Time Transitions', steps: [
+                ]}
+            ]
+        };
+
+        // Going live: done on the clock just before the service, so it has its own screen after the checklist and isn't timed
+        const GO_TIME = {
+            visuals: [
                 { id: 'vis-ns-t1', text: "Hit 'Start' Breeze translate", branch: 'no' },
                 { id: 'vis-ns-t2', text: "Find stream on YouTube and play in the background", why: "So your time scrubber is keeping time with the livestream. It’ll make it easier to find the transition point when that time comes.", branch: 'no' },
                 { id: 'vis-ns-t3', text: "Play Pre-Service slides", branch: 'no' },
@@ -953,7 +1061,6 @@
                 { id: 'vis-s-t3', text: "Make sure MAC is Live on the cameras", why: "To make sure everyone in the other rooms and venues see the announcements on the screen first and not just a blank computer screen.", branch: 'yes' },
                 { id: 'vis-s-t4', text: "Start stream at 9:45", why: "This is important as it give the other venues time to find the stream and play the stream in the background and allow adequate time to display their notices.", branch: 'yes' },
                 { id: 'vis-s-t5', text: "Check stream is running on YouTube using your phone or browser", why: "So you know it’s good to go.", multiLink: { label: "Open YouTube and Tron Church Website", urls: ["https://www.youtube.com/@TronChurch", "https://www.tron.church/live"] }, links: [{ label: "YouTube Channel", desc: "Open Tron Church on YouTube", url: "https://www.youtube.com/@TronChurch" }, { label: "Tron Church Live", desc: "Open the website livestream page", url: "https://www.tron.church/live" }], branch: 'yes' }
-                ]}
             ]
         };
 
@@ -1146,6 +1253,8 @@
                         { id: 'WWUKm5VoEHg', title: "How to Start a Live Stream", category: 'Visuals' },
                         { id: 'agltUVBYHlE', title: "The Art of Cameras", category: 'Visuals' },
                         { id: 'G2Oeo-AFvt0', title: "Overlays", category: 'Visuals' },
+                        // TODO: paste the YouTube video ID for this one; it stays hidden until it has one
+                        { id: '', title: "Transition to and from the stream", category: 'Visuals' },
                     ],
 
                     isDragging: false,
@@ -1194,16 +1303,13 @@
                     startedAt: null,
                     firstTickAt: null,
                     prepDoneAt: null,
-                    goTimeDoneAt: null,
-                    goTimeConfirmed: false,
                     finishedAt: null,
-                    confirmedSteps: {},
-                    goTimeSheet: null,
-                    goTimeSheetTime: '',
-                    goTimeSheetSteps: [],
-                    goTimeNudged: false,
                     reportStatus: null,
                     navDir: 'forward',
+                    goTimeChecked: [],
+                    showReport: false,
+                    confirmClear: false,
+                    confirmClearTimer: null,
                     reportError: '',
                     lastReport: null,
                     selectedOutput: 4, 
@@ -1224,15 +1330,6 @@
                     this.screen = 'home';
                 }
                 this.replaceHistoryState({ screen: this.screen }, '?screen=' + this.screen);
-
-                document.addEventListener('visibilitychange', () => {
-                    if (document.visibilityState !== 'visible' || this.screen !== 'list' || this.goTimeSheet || this.goTimeNudged) return;
-                    const w = this.goTimeWindow();
-                    if (w && this.preGoTimeStepsCompleted && !this.goTimeStepsCompleted && Date.now() > w.end && !(this.startedAt > w.end)) {
-                        this.goTimeNudged = true;
-                        this.openGoTimeSheet('nudge');
-                    }
-                });
 
                 window.addEventListener('popstate', (e) => {
                     this.isPopState = true;
@@ -1260,7 +1357,7 @@
             
             watch: {
                 screen(newVal, oldVal) {
-                    const depth = { home: 0, apps: 1, feedback: 1, troubleshooting: 1, tutorials: 1, documents: 1, 'user-select': 1, role: 2, streaming: 3, list: 4, summary: 5 };
+                    const depth = { home: 0, apps: 1, feedback: 1, troubleshooting: 1, tutorials: 1, documents: 1, 'user-select': 1, role: 2, streaming: 3, list: 4, ready: 5 };
                     this.navDir = newVal === 'home' ? 'fade' : ((depth[newVal] ?? 0) >= (depth[oldVal] ?? 0) ? 'forward' : 'back');
                     if (!this.isPopState && newVal !== oldVal) {
                         this.pushHistoryState({ screen: newVal }, '?screen=' + newVal);
@@ -1280,7 +1377,7 @@
                         this.$nextTick(() => {
                             this.focusFirstUncheckedStep();
                         });
-                    } else if (newVal === 'summary') {
+                    } else if (newVal === 'ready') {
                         clearInterval(this.timerInterval);
                         this.timerInterval = null;
                     } else if (newVal === 'home' || newVal === 'user-select') {
@@ -1294,22 +1391,9 @@
                         this.syncTrackData();
                     }
                 },
-                preGoTimeStepsCompleted(newVal) {
+                setupStepsCompleted(newVal) {
                     if (newVal && !this.prepDoneAt) this.prepDoneAt = Date.now();
                     if (!newVal) this.prepDoneAt = null;
-                    this.syncTrackData();
-                },
-                goTimeStepsCompleted(newVal) {
-                    if (newVal && !this.goTimeDoneAt) {
-                        this.goTimeDoneAt = Date.now();
-                        this.goTimeConfirmed = false;
-                        // Ticked well after the go-time window: ask when it was really done
-                        const w = this.goTimeWindow();
-                        if (w && Date.now() > w.end + 5 * 60000 && !(this.startedAt > w.end) && this.screen === 'list') {
-                            this.$nextTick(() => this.openGoTimeSheet('confirm'));
-                        }
-                    }
-                    if (!newVal) { this.goTimeDoneAt = null; this.goTimeConfirmed = false; }
                     this.syncTrackData();
                 },
                 activeVideoId(newVal, oldVal) {
@@ -1351,13 +1435,18 @@
                 }
             },
             computed: {
-                goTimeBand() {
-                    return this.filteredBands.find(b => b.label.includes('Go-Time')) || null;
+                goTimeSteps() {
+                    return (GO_TIME[this.role] || []).filter(s => !s.branch || s.branch === this.streaming);
                 },
-                goTimeStepsCompleted() {
-                    const band = this.goTimeBand;
-                    if (!band || !band.steps.length) return false;
-                    return band.steps.every(s => this.checkedSteps.includes(s.id));
+                practiceVideos() {
+                    const cat = this.role === 'audio' ? 'Audio' : 'Visuals';
+                    const featured = {
+                        visuals: ['Overlays', 'Transition to and from the stream'],
+                        audio: ['Sound Desk in the Grand Hall', 'Sound Desk Basics Central QP Version', '2.4 Principles for Balancing the Band', '2.5 Using EQ and Compression']
+                    }[this.role] || [];
+                    const vids = this.tutorialVideos.filter(v => v.category === cat && v.id);
+                    const rank = v => { const i = featured.indexOf(v.title); return i === -1 ? featured.length : i; };
+                    return vids.map((v, i) => [v, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(x => x[0]);
                 },
                 setupSeconds() {
                     if (!this.startedAt) return this.elapsedSeconds;
@@ -1374,7 +1463,7 @@
                 tutorialGroups() {
                     const order = ['Intro', 'Audio', 'Visuals'];
                     const names = { Intro: 'Start here', Audio: 'Sound', Visuals: 'Cameras and stream' };
-                    return order.map(cat => ({ label: names[cat], videos: this.tutorialVideos.filter(v => v.category === cat) }))
+                    return order.map(cat => ({ label: names[cat], videos: this.tutorialVideos.filter(v => v.category === cat && v.id) }))
                         .filter(g => g.videos.length);
                 },
                 formattedTime() {
@@ -1385,10 +1474,9 @@
                     if (this.setupSeconds < 900) return "Steady";
                     return "Thorough";
                 },
-                preGoTimeStepsCompleted() {
+                setupStepsCompleted() {
                     if (!this.role) return false;
-                    const preGoTimeBands = this.filteredBands.filter(b => !b.label.includes('Go-Time'));
-                    const requiredStepIds = preGoTimeBands.flatMap(b => b.steps.map(s => s.id));
+                    const requiredStepIds = this.filteredBands.flatMap(b => b.steps.map(s => s.id));
                     
                     if (requiredStepIds.length === 0) return false;
                     return requiredStepIds.every(id => this.checkedSteps.includes(id));
@@ -1549,10 +1637,7 @@
                         elapsedSeconds: this.elapsedSeconds,
                         startedAt: this.startedAt,
                         firstTickAt: this.firstTickAt,
-                        prepDoneAt: this.prepDoneAt,
-                        goTimeDoneAt: this.goTimeDoneAt,
-                        goTimeConfirmed: this.goTimeConfirmed,
-                        confirmedSteps: { ...this.confirmedSteps }
+                        prepDoneAt: this.prepDoneAt
                     };
                     this.saveState();
                 },
@@ -1561,7 +1646,7 @@
                 // UI Helpers
                 // ==========================================
                 bandParts(label) {
-                    const names = { 'Immediate Action': 'Do first', 'Grand Hall Prep': 'Grand Hall prep', 'Go-Time Transitions': 'Go-time' };
+                    const names = { 'Immediate Action': 'Do first', 'Grand Hall Prep': 'Grand Hall prep' };
                     const parts = label.split(' · ');
                     if (parts.length === 2) return { time: parts[0].replace(' — ', '–'), name: names[parts[1]] || parts[1] };
                     return { time: '', name: names[label] || label };
@@ -1984,9 +2069,6 @@
                         this.startedAt = t.startedAt || null;
                         this.firstTickAt = t.firstTickAt || null;
                         this.prepDoneAt = t.prepDoneAt || null;
-                        this.goTimeDoneAt = t.goTimeDoneAt || null;
-                        this.goTimeConfirmed = !!t.goTimeConfirmed;
-                        this.confirmedSteps = { ...(t.confirmedSteps || {}) };
                     } else {
                         this.checkedSteps = [];
                         this.stepDurations = {};
@@ -1995,13 +2077,9 @@
                         this.startedAt = null;
                         this.firstTickAt = null;
                         this.prepDoneAt = null;
-                        this.goTimeDoneAt = null;
-                        this.goTimeConfirmed = false;
-                        this.confirmedSteps = {};
                     }
                     if (!this.startedAt) this.startedAt = Date.now();
                     this.finishedAt = null;
-                    this.goTimeNudged = false;
                     this.reportStatus = null;
                     this.lastReport = null;
                     
@@ -2065,7 +2143,6 @@
                         this.checkedSteps.splice(idx, 1);
                         delete this.stepDurations[id];
                         delete this.stepCompletionTimes[id];
-                        delete this.confirmedSteps[id];
                     } else {
                         this.checkedSteps.push(id);
                         
@@ -2085,6 +2162,35 @@
                         this.advanceFrom(id);
                     }
                 },
+                toggleGoTime(id) {
+                    const i = this.goTimeChecked.indexOf(id);
+                    if (i > -1) { this.goTimeChecked.splice(i, 1); return; }
+                    this.goTimeChecked.push(id);
+                    try { if (window.navigator?.vibrate) window.navigator.vibrate(40); } catch (e) {}
+                },
+                clearChecklist() {
+                    // Two taps, so a stray tap can't wipe someone's progress
+                    if (!this.confirmClear) {
+                        this.confirmClear = true;
+                        clearTimeout(this.confirmClearTimer);
+                        this.confirmClearTimer = setTimeout(() => { this.confirmClear = false; }, 3000);
+                        return;
+                    }
+                    clearTimeout(this.confirmClearTimer);
+                    this.confirmClear = false;
+                    this.checkedSteps = [];
+                    this.stepDurations = {};
+                    this.stepCompletionTimes = {};
+                    this.expandedSteps = [];
+                    this.elapsedSeconds = 0;
+                    this.startedAt = Date.now();
+                    this.firstTickAt = null;
+                    this.prepDoneAt = null;
+                    this.lastActionTimestamp = Date.now();
+                    this.syncTrackData();
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                    this.$nextTick(() => this.focusFirstUncheckedStep());
+                },
                 onPageLeft() {
                     window.scrollTo(0, 0);
                 },
@@ -2096,67 +2202,6 @@
                 },
                 clock(ts) {
                     return ts ? new Date(ts).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : '';
-                },
-                goTimeWindow() {
-                    const band = this.goTimeBand;
-                    if (!band) return null;
-                    const m = band.label.match(/(\d{1,2}):(\d{2})\s*—\s*(\d{1,2}):(\d{2})/);
-                    if (!m) return null;
-                    const at = (hh, mm) => { const d = new Date(); d.setHours(+hh, +mm, 0, 0); return d.getTime(); };
-                    return { start: at(m[1], m[2]), end: at(m[3], m[4]), endLabel: `${m[3]}:${m[4]}` };
-                },
-                needsGoTimeCheck() {
-                    const w = this.goTimeWindow();
-                    if (!w || Date.now() < w.start || (this.startedAt && this.startedAt > w.end)) return false;
-                    if (!this.goTimeStepsCompleted) return true;
-                    return !this.goTimeConfirmed && this.goTimeDoneAt > w.end + 5 * 60000;
-                },
-                openGoTimeSheet(reason) {
-                    const w = this.goTimeWindow();
-                    if (!w) return;
-                    const now = Date.now();
-                    this.goTimeSheetSteps = this.goTimeBand.steps.filter(s => !this.checkedSteps.includes(s.id)).map(s => s.id);
-                    // Default to the planned end if we're well past it, otherwise now
-                    this.goTimeSheetTime = now > w.end + 5 * 60000 ? this.clock(w.end) : this.clock(now);
-                    this.goTimeSheet = reason;
-                },
-                setGoTimeSheetNow() {
-                    this.goTimeSheetTime = this.clock(Date.now());
-                },
-                toggleGoTimeSheetStep(id) {
-                    const i = this.goTimeSheetSteps.indexOf(id);
-                    if (i > -1) this.goTimeSheetSteps.splice(i, 1); else this.goTimeSheetSteps.push(id);
-                },
-                saveGoTimeSheet() {
-                    const [hh, mm] = (this.goTimeSheetTime || '').split(':');
-                    const d = new Date();
-                    if (hh !== undefined && mm !== undefined) d.setHours(+hh, +mm, 0, 0);
-                    const ts = Math.min(d.getTime(), Date.now());
-                    const label = this.clock(ts);
-
-                    const unticked = this.goTimeBand.steps.filter(s => !this.checkedSteps.includes(s.id)).map(s => s.id);
-                    const willComplete = unticked.every(id => this.goTimeSheetSteps.includes(id));
-                    if (willComplete) {
-                        // Set before ticking so the watcher keeps the confirmed time
-                        this.goTimeDoneAt = ts;
-                        this.goTimeConfirmed = true;
-                    }
-                    this.goTimeSheetSteps.forEach(id => {
-                        if (!this.checkedSteps.includes(id)) {
-                            this.checkedSteps.push(id);
-                            this.stepCompletionTimes[id] = label;
-                            this.confirmedSteps[id] = true;
-                        }
-                    });
-                    const reason = this.goTimeSheet;
-                    this.goTimeSheet = null;
-                    this.syncTrackData();
-                    if (reason === 'finish') this.finalizeSession(true);
-                },
-                skipGoTimeSheet() {
-                    const reason = this.goTimeSheet;
-                    this.goTimeSheet = null;
-                    if (reason === 'finish') this.finalizeSession(true);
                 },
                 advanceFrom(id) {
                     // Let the tick land, close this step, then open the next one partway through that close
@@ -2268,9 +2313,6 @@
                 generateReportText() {
                     const rawDateString = new Date().toLocaleDateString('en-GB');
                     let text = `AV SETUP FINAL REPORT - ${rawDateString}\nTech Operator: ${this.currentName}\nRole Track: ${this.role.toUpperCase()}\nStarted: ${this.clock(this.startedAt) || 'Unknown'}\nSetup steps finished: ${this.prepDoneAt ? this.clock(this.prepDoneAt) + ' (' + this.formatDurationStr(this.setupSeconds) + ')' : 'Not finished'}\n`;
-                    if (this.goTimeBand) {
-                        text += `Go-time finished: ${this.goTimeDoneAt ? this.clock(this.goTimeDoneAt) + (this.goTimeConfirmed ? ' (time confirmed by operator)' : ' (ticked in app)') : 'Not finished'}\n`;
-                    }
                     text += `\n`;
                     
                     this.filteredBands.forEach(band => {
@@ -2280,9 +2322,7 @@
                             if (this.isStepChecked(step.id)) {
                                 const dur = this.stepDurations[step.id] || 0;
                                 const compTime = this.stepCompletionTimes[step.id] || 'Unknown Time';
-                                status = this.confirmedSteps[step.id]
-                                    ? `[DONE by ${compTime}, confirmed afterwards]`
-                                    : `[DONE at ${compTime} (took ${this.formatDurationStr(dur)})]`;
+                                status = `[DONE at ${compTime} (took ${this.formatDurationStr(dur)})]`;
                             }
                             text += `${status} ${step.text}\n`;
                         });
@@ -2292,11 +2332,7 @@
                     return text;
                 },
 
-                async finalizeSession(skipGoTimeCheck = false) {
-                    if (!skipGoTimeCheck && this.needsGoTimeCheck()) {
-                        this.openGoTimeSheet('finish');
-                        return;
-                    }
+                async finalizeSession() {
                     this.finishedAt = Date.now();
                     const rawDateString = new Date().toLocaleDateString('en-GB');
                     const formattedSubjectDate = rawDateString.replace(/\//g, '-');
@@ -2310,7 +2346,10 @@
                         subject_date: formattedSubjectDate,
                         operator_name: this.currentName
                     };
-                    this.screen = 'summary';
+                    // Straight on to the going-live screen, with the report popped up over it
+                    this.goTimeChecked = [];
+                    this.screen = 'ready';
+                    this.showReport = true;
                     await this.sendReport();
                 },
                 async sendReport() {
@@ -2342,6 +2381,7 @@
                     setTimeout(() => { this.copySuccess = false; }, 2000);
                 },
                 resetApp() {
+                    this.showReport = false;
                     this.screen = 'home';
                     this.role = null;
                     this.streaming = null;
