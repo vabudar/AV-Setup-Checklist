@@ -111,6 +111,14 @@
         .sheet-leave-active .sheet-panel { transition: transform 0.16s cubic-bezier(0.4, 0, 1, 1); }
         .sheet-enter-from .sheet-panel, .sheet-leave-to .sheet-panel { transform: translateY(8px) scale(0.97); }
         @media (prefers-reduced-motion: reduce) { .sheet-enter-from .sheet-panel, .sheet-leave-to .sheet-panel { transform: none; } }
+        /* Report closing by itself: a slower, softer fade so it doesn't vanish abruptly */
+        .sheet-fade-leave-active { transition: opacity 0.6s cubic-bezier(0.4, 0, 1, 1); }
+        .sheet-fade-leave-active .sheet-panel { transition: transform 0.6s cubic-bezier(0.4, 0, 1, 1); }
+        .sheet-fade-leave-to { opacity: 0; }
+        .sheet-fade-leave-to .sheet-panel { transform: translateY(6px) scale(0.98); }
+        .report-countdown { transform-origin: left; animation: reportCountdown 3s linear forwards; }
+        @keyframes reportCountdown { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+        @media (prefers-reduced-motion: reduce) { .sheet-fade-leave-to .sheet-panel { transform: none; } }
         .page-fade-enter-active { transition: opacity 0.18s cubic-bezier(0.2, 0, 0, 1); }
         .page-fade-leave-active { transition: opacity 0.09s cubic-bezier(0.4, 0, 1, 1); }
         .page-fade-enter-from, .page-fade-leave-to { opacity: 0; }
@@ -548,10 +556,10 @@
                     Setup report
                 </button>
             </div>
-            <p class="mt-1 text-[15px] leading-6 text-ink-2">Maybe practise some things while you wait</p>
+            <h1 class="mt-1 text-2xl font-semibold text-ink">Practise while you wait</h1>
 
             <!-- Practice videos: swipe through, most useful first -->
-            <section class="mt-8 -mx-5">
+            <section class="mt-4 -mx-5">
                 <div class="flex items-baseline justify-between px-6 mb-3">
                     <h2 class="text-[13px] font-medium text-ink-2">Watch before 9:40</h2>
                     <span class="text-xs text-ink-3 tnum">{{ practiceVideos.length }} videos</span>
@@ -619,10 +627,12 @@
         </transition>
 
         <!-- OVERLAY: SETUP REPORT, shown over the going-live screen -->
-        <transition name="sheet">
+        <transition :name="reportAutoClosing ? 'sheet-fade' : 'sheet'" @after-leave="reportAutoClosing = false">
         <div v-if="showReport" class="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Setup report">
             <div class="absolute inset-0 bg-ink/40" @click="showReport = false"></div>
-            <div class="sheet-panel relative bg-surface w-full max-w-[440px] rounded-2xl px-5 pt-6 pb-5 max-h-[88vh] overflow-y-auto shadow-[0_16px_48px_-12px_rgba(28,32,30,0.35)]">
+            <div class="sheet-panel relative bg-surface w-full max-w-[440px] rounded-2xl px-5 pt-6 pb-5 max-h-[88vh] overflow-y-auto shadow-[0_16px_48px_-12px_rgba(28,32,30,0.35)]" @pointerdown="cancelReportAutoClose">
+                <!-- Visuals only: a thin bar runs down over 3 seconds, then the report fades away. Touching the report keeps it open. -->
+                <div v-if="reportCountdown" class="report-countdown absolute top-0 left-0 right-0 h-[3px] bg-brand/60"></div>
                 <button @click="showReport = false" aria-label="Close" class="absolute top-4 right-4 w-8 h-8 bg-canvas hover:bg-ink/[0.08] text-ink-2 rounded-full flex items-center justify-center transition-colors cursor-pointer">
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/></svg>
                 </button>
@@ -1308,6 +1318,9 @@
                     navDir: 'forward',
                     goTimeChecked: [],
                     showReport: false,
+                    reportTimer: null,
+                    reportCountdown: false,
+                    reportAutoClosing: false,
                     confirmClear: false,
                     confirmClearTimer: null,
                     reportError: '',
@@ -1395,6 +1408,10 @@
                     if (newVal && !this.prepDoneAt) this.prepDoneAt = Date.now();
                     if (!newVal) this.prepDoneAt = null;
                     this.syncTrackData();
+                },
+                showReport(open) {
+                    // Closed by hand (or reopened later): stop any pending auto-close
+                    if (!open) this.cancelReportAutoClose();
                 },
                 activeVideoId(newVal, oldVal) {
                     if (newVal) {
@@ -2350,7 +2367,24 @@
                     this.goTimeChecked = [];
                     this.screen = 'ready';
                     this.showReport = true;
+                    // Visuals has going-live steps waiting underneath, so the report gets out of the way by itself
+                    if (this.role === 'visuals') this.startReportAutoClose();
                     await this.sendReport();
+                },
+                startReportAutoClose() {
+                    clearTimeout(this.reportTimer);
+                    this.reportCountdown = true;
+                    this.reportTimer = setTimeout(() => {
+                        this.reportTimer = null;
+                        this.reportCountdown = false;
+                        this.reportAutoClosing = true;
+                        this.$nextTick(() => { this.showReport = false; });
+                    }, 3000);
+                },
+                cancelReportAutoClose() {
+                    clearTimeout(this.reportTimer);
+                    this.reportTimer = null;
+                    this.reportCountdown = false;
                 },
                 async sendReport() {
                     if (!this.lastReport) return;
