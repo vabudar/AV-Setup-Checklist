@@ -564,25 +564,28 @@
                     <h2 class="text-[13px] font-medium text-ink-2">Watch before 9:40</h2>
                     <span class="text-xs text-ink-3 tnum">{{ practiceVideos.length }} videos</span>
                 </div>
-                <div class="flex items-start gap-3 overflow-x-auto snap-x snap-mandatory no-scrollbar px-5 pb-1 scroll-px-5">
-                    <button v-for="video in practiceVideos" :key="video.id" @click="playVideo(video.id)" class="snap-start shrink-0 w-[42%] flex flex-col justify-start text-left group cursor-pointer">
-                        <div class="relative aspect-video rounded-xl overflow-hidden bg-ink/[0.06] border border-line">
-                            <img :src="'https://img.youtube.com/vi/' + video.id + '/mqdefault.jpg'" alt="" class="w-full h-full object-cover" onerror="this.style.display='none'" />
-                            <div class="absolute inset-0 flex items-center justify-center">
-                                <div class="w-8 h-8 rounded-full bg-ink/70 group-hover:bg-ink/85 flex items-center justify-center transition-colors">
-                                    <svg class="w-3.5 h-3.5 text-white ml-0.5" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                <!-- Drifts slowly and constantly. The list is drawn twice so it loops without a jump; it holds still while a finger or mouse is on it and carries on as soon as you let go -->
+                <div ref="practiceCarousel" @pointerdown="holdPracticeCycle" @touchstart.passive="holdPracticeCycle" @pointerup="$event.pointerType !== 'mouse' && releasePracticeCycle()" @pointercancel="releasePracticeCycle" @touchend.passive="releasePracticeCycle" @touchcancel.passive="releasePracticeCycle" @pointerenter="$event.pointerType === 'mouse' && holdPracticeCycle()" @pointerleave="$event.pointerType === 'mouse' && releasePracticeCycle()" @scroll.passive="onPracticeScroll" class="flex items-start gap-3 overflow-x-auto no-scrollbar px-5 pb-1">
+                    <template v-for="copy in 2" :key="'copy-' + copy">
+                        <button v-for="(video, i) in practiceVideos" :key="copy + '-' + video.id" :data-loop-start="i === 0 ? copy : null" :aria-hidden="copy === 2 ? 'true' : null" :tabindex="copy === 2 ? -1 : null" @click="playVideo(video.id)" class="shrink-0 w-[42%] flex flex-col justify-start text-left group cursor-pointer">
+                            <div class="relative aspect-video rounded-xl overflow-hidden bg-ink/[0.06] border border-line">
+                                <img :src="'https://img.youtube.com/vi/' + video.id + '/mqdefault.jpg'" alt="" class="w-full h-full object-cover" onerror="this.style.display='none'" />
+                                <div class="absolute inset-0 flex items-center justify-center">
+                                    <div class="w-8 h-8 rounded-full bg-ink/70 group-hover:bg-ink/85 flex items-center justify-center transition-colors">
+                                        <svg class="w-3.5 h-3.5 text-white ml-0.5" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
-                        <h3 class="mt-2 px-1 text-[13px] text-ink leading-5 line-clamp-2">{{ video.title }}</h3>
-                    </button>
-                    <a v-if="role === 'audio'" href="https://vabudar.github.io/EQ-Simulator/" target="_blank" rel="noopener noreferrer" class="snap-start shrink-0 w-[42%] flex flex-col justify-start text-left">
-                        <div class="aspect-video rounded-xl bg-canvas border border-line flex flex-col items-center justify-center gap-2 text-ink-2">
-                            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22v-7"/><path d="M4 11V2"/><path d="M12 22v-4"/><path d="M12 14V2"/><path d="M20 22v-9"/><path d="M20 9V2"/><line x1="2" x2="6" y1="11" y2="11"/><line x1="10" x2="14" y1="14" y2="14"/><line x1="18" x2="22" y1="9" y2="9"/></svg>
-                            <span class="text-[13px]">Opens in a new tab</span>
-                        </div>
-                        <h3 class="mt-2 px-1 text-[13px] text-ink leading-5">EQ simulator</h3>
-                    </a>
+                            <h3 class="mt-2 px-1 text-[13px] text-ink leading-5 line-clamp-2">{{ video.title }}</h3>
+                        </button>
+                        <a v-if="role === 'audio'" :key="copy + '-eq'" href="https://vabudar.github.io/EQ-Simulator/" target="_blank" rel="noopener noreferrer" :aria-hidden="copy === 2 ? 'true' : null" :tabindex="copy === 2 ? -1 : null" class="shrink-0 w-[42%] flex flex-col justify-start text-left">
+                            <div class="aspect-video rounded-xl bg-canvas border border-line flex flex-col items-center justify-center gap-2 text-ink-2">
+                                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22v-7"/><path d="M4 11V2"/><path d="M12 22v-4"/><path d="M12 14V2"/><path d="M20 22v-9"/><path d="M20 9V2"/><line x1="2" x2="6" y1="11" y2="11"/><line x1="10" x2="14" y1="14" y2="14"/><line x1="18" x2="22" y1="9" y2="9"/></svg>
+                                <span class="text-[13px]">Opens in a new tab</span>
+                            </div>
+                            <h3 class="mt-2 px-1 text-[13px] text-ink leading-5">EQ simulator</h3>
+                        </a>
+                    </template>
                 </div>
             </section>
 
@@ -1318,6 +1321,9 @@
                     goTimeChecked: [],
                     showReport: false,
                     reportTimer: null,
+                    practiceCycleTimer: null,
+                    practicePos: null,
+                    practicePausedUntil: 0,
                     reportCountdown: false,
                     reportAutoClosing: false,
                     confirmClear: false,
@@ -1342,6 +1348,7 @@
                     this.screen = 'home';
                 }
                 this.replaceHistoryState({ screen: this.screen }, '?screen=' + this.screen);
+                if (this.screen === 'ready') this.startPracticeCycle();
 
                 window.addEventListener('popstate', (e) => {
                     this.isPopState = true;
@@ -1369,6 +1376,7 @@
             
             watch: {
                 screen(newVal, oldVal) {
+                    if (newVal === 'ready') this.startPracticeCycle(); else this.stopPracticeCycle();
                     const depth = { home: 0, apps: 1, feedback: 1, troubleshooting: 1, tutorials: 1, documents: 1, 'user-select': 1, role: 2, streaming: 3, list: 4, ready: 5 };
                     this.navDir = newVal === 'home' ? 'fade' : ((depth[newVal] ?? 0) >= (depth[oldVal] ?? 0) ? 'forward' : 'back');
                     if (!this.isPopState && newVal !== oldVal) {
@@ -2380,6 +2388,61 @@
                         this.$nextTick(() => { this.showReport = false; });
                     }, 3000);
                 },
+                startPracticeCycle() {
+                    this.stopPracticeCycle();
+                    try { if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return; } catch (e) {}
+                    this.practicePausedUntil = 0;
+                    this.practicePos = null;
+                    let last = performance.now();
+                    const speed = 22; // pixels per second: slow, readable drift
+                    const frame = (now) => {
+                        const dt = Math.min(now - last, 100) / 1000;
+                        last = now;
+                        this.driftPracticeCarousel(speed * dt);
+                        this.practiceCycleTimer = requestAnimationFrame(frame);
+                    };
+                    this.practiceCycleTimer = requestAnimationFrame(frame);
+                },
+                stopPracticeCycle() {
+                    cancelAnimationFrame(this.practiceCycleTimer);
+                    this.practiceCycleTimer = null;
+                },
+                holdPracticeCycle() {
+                    // Finger down (or mouse over): hold still until they let go
+                    this.practicePausedUntil = Infinity;
+                },
+                releasePracticeCycle() {
+                    // Let go: carry on after a short beat
+                    this.practicePausedUntil = Date.now();
+                },
+                onPracticeScroll() {
+                    // A flick keeps gliding after the finger lifts: wait for that glide to settle before drifting again
+                    const el = this.$refs.practiceCarousel;
+                    if (!el || this.practicePausedUntil === Infinity || this.practicePos === null) return;
+                    if (Math.abs(el.scrollLeft - this.practicePos) > 2) {
+                        this.practicePausedUntil = Math.max(this.practicePausedUntil, Date.now() + 100);
+                    }
+                },
+                driftPracticeCarousel(dx) {
+                    const el = this.$refs.practiceCarousel;
+                    if (!el) return;
+                    const marks = el.querySelectorAll('[data-loop-start]');
+                    if (marks.length < 2) return;
+                    const period = marks[1].offsetLeft - marks[0].offsetLeft;
+                    if (period <= 0) return;
+                    // Keep our own position: browsers round scrollLeft, which would stall a slow drift
+                    const paused = Date.now() < this.practicePausedUntil || this.activeVideoId || this.showReport || document.hidden;
+                    // While paused, follow wherever the person has swiped to, so it carries on from there
+                    if (paused || this.practicePos === null) this.practicePos = el.scrollLeft;
+                    if (!paused) this.practicePos += dx;
+                    // Past the first copy: jump back by one copy, which looks identical
+                    if (this.practicePos >= period) {
+                        this.practicePos -= period;
+                        el.scrollLeft = this.practicePos;
+                    } else if (!paused) {
+                        el.scrollLeft = this.practicePos;
+                    }
+                },
                 cancelReportAutoClose() {
                     clearTimeout(this.reportTimer);
                     this.reportTimer = null;
@@ -2430,4 +2493,4 @@
         }).mount('#app');
     </script>
 </body>
-</html>
+    </html>
