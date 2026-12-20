@@ -126,10 +126,6 @@
             .page-forward-enter-from, .page-forward-leave-to, .page-back-enter-from, .page-back-leave-to { transform: none; }
         }
 
-        /* Walkthrough spotlight: everything outside the highlighted part is dimmed */
-        .tour-spot { box-shadow: 0 0 0 9999px rgba(28, 32, 30, 0.55), 0 0 0 2px rgba(255, 255, 255, 0.9); transition: top 0.3s cubic-bezier(0.2, 0, 0, 1), left 0.3s cubic-bezier(0.2, 0, 0, 1), width 0.3s cubic-bezier(0.2, 0, 0, 1), height 0.3s cubic-bezier(0.2, 0, 0, 1); }
-        @media (prefers-reduced-motion: reduce) { .tour-spot { transition: none; } }
-
         :focus-visible { outline: 2px solid #556462; outline-offset: 2px; }
         button { -webkit-tap-highlight-color: transparent; }
     </style>
@@ -140,49 +136,49 @@
 
         <!-- Header bar -->
         <header class="bg-brand h-14 flex items-center justify-between px-5 sticky top-0 z-30">
-            <button @click="resetApp" aria-label="Home" class="flex items-center gap-3 text-white/90 hover:text-white transition-colors cursor-pointer">
-                <!-- Home button: the church logo, drawn in code so it stays crisp and recolours with the header -->
-                <svg class="h-[18px] w-auto shrink-0" viewBox="28 0 520 282" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="The Tron Church, home"><path d="M40 270V13h496v257" stroke-width="20"/><path d="M54 36h468M54 52h468" stroke-width="11"/><text x="288" y="106" text-anchor="middle" fill="currentColor" stroke="none" font-family="'Gill Sans', 'Gill Sans MT', Calibri, 'IBM Plex Sans', sans-serif" font-weight="600" font-size="38" letter-spacing="3">THE TRON CHURCH</text><path d="M86 270V130h146v140M86 184h146M159 184v86" stroke-width="16"/><text x="159" y="168" text-anchor="middle" fill="currentColor" stroke="none" font-family="'Gill Sans', 'Gill Sans MT', Calibri, 'IBM Plex Sans', sans-serif" font-weight="600" font-size="30">25</text><path d="M346 270V130h146v140M346 184h146" stroke-width="16"/></svg>
-                <span class="text-[15px] font-medium">Central Sunday Set-Up</span>
+            <button @click="resetApp" class="flex items-center gap-2 text-white/90 hover:text-white transition-colors cursor-pointer">
+                <!-- The Tron building: roofline, double cornice, two doorways (left one split, like no. 25) -->
+                <svg class="w-[30px] h-5" viewBox="0 0 36 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M1.5 21c1 0 1.5-.5 1.5-1.5V4h30v15.5c0 1 .5 1.5 1.5 1.5"/>
+                    <path d="M5.5 6.5h25" stroke-width="1"/>
+                    <path d="M5.5 8h25" stroke-width="1"/>
+                    <path d="M7 21v-8h7.5v8M7 15.5h7.5M10.75 15.5V21"/>
+                    <path d="M21.5 21v-8h7.5v8M21.5 15.5h7.5"/>
+                </svg>
+                <span class="text-sm font-medium">Central Sunday Set-Up</span>
             </button>
+            <img
+                src="Slide2.svg"
+                alt="The Tron Church"
+                class="w-24 h-auto pointer-events-none"
+                style="filter: brightness(0) invert(1); -webkit-filter: brightness(0) invert(1);"
+                onerror="if(this.src.endsWith('Slide2.svg')){this.src='Slide2.SVG';}else{this.style.display='none';}"
+            />
         </header>
 
         <transition :name="'page-' + navDir" mode="out-in" @after-leave="onPageLeft">
         <main v-if="screen === 'home'" class="flex flex-col flex-1 px-5 pt-10 pb-8">
             <!-- SCREEN: HOME -->
-            <!-- The church's logo drawing, given room so its lines and lettering read. Framed in its own box so no line runs off an edge -->
-            <div class="mb-10 select-none flex flex-col items-center">
-                <div v-if="!logoFailed" class="w-[216px] p-3 overflow-hidden">
-                    <img
-                        :src="logoSrc"
-                        alt="The Tron Church"
-                        class="block w-full h-auto pointer-events-none"
-                        style="filter: brightness(0); -webkit-filter: brightness(0); opacity: 0.78;"
-                        @error="onLogoError"
-                    />
-                </div>
-                <!-- Fallback if the logo file can't load -->
-                <template v-else>
-                    <p class="text-[15px] text-ink-3 leading-none">The</p>
-                    <h1 class="wordmark text-[44px] font-semibold tracking-[0.16em] text-ink uppercase leading-none mt-1 pl-[0.16em]">Tron</h1>
-                </template>
-                <p class="text-[13px] text-ink-3 leading-none mt-3">AV team</p>
+            <div class="text-center mb-10 select-none">
+                <p class="text-base text-ink-3 leading-none">The</p>
+                <h1 class="wordmark text-[44px] font-semibold tracking-[0.16em] text-ink uppercase leading-none mt-1 pl-[0.16em]">Tron</h1>
+                <p class="text-sm text-ink-3 leading-none mt-2">Church AV</p>
             </div>
 
             <!-- Primary action -->
-            <button data-tour="start" @click="screen = 'user-select'" class="w-full bg-brand hover:bg-brand-ink text-white rounded-2xl p-5 text-left flex items-center gap-4 transition-colors cursor-pointer">
+            <button @click="screen = 'user-select'" class="w-full bg-brand hover:bg-brand-ink text-white rounded-2xl p-5 text-left flex items-center gap-4 transition-colors cursor-pointer">
                 <div class="w-11 h-11 rounded-[10px] bg-white/10 flex items-center justify-center shrink-0">
                     <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
                 </div>
                 <div class="flex-1">
                     <div class="text-lg font-semibold leading-6">Setup checklist</div>
-                    <div class="text-[13px] text-white/70 mt-0.5">Audio or visuals, step by step</div>
+                    <div class="text-sm text-white/70 mt-0.5">Audio or visuals, step by step</div>
                 </div>
                 <svg class="w-[18px] h-[18px] text-white/60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
             </button>
 
             <!-- Secondary destinations -->
-            <nav data-tour="more" class="mt-4 bg-surface border border-line rounded-2xl divide-y divide-[rgba(28,32,30,0.07)] overflow-hidden">
+            <nav class="mt-4 bg-surface border border-line rounded-2xl divide-y divide-[rgba(28,32,30,0.07)] overflow-hidden">
                 <button v-for="item in homeLinks" :key="item.screen" @click="screen = item.screen" class="w-full px-4 py-3 flex items-center gap-3 text-left hover:bg-canvas/70 transition-colors cursor-pointer">
                     <div class="w-9 h-9 rounded-lg bg-canvas flex items-center justify-center shrink-0 text-ink-2">
                         <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" v-html="item.icon"></svg>
@@ -195,18 +191,6 @@
                 </button>
             </nav>
 
-            <!-- Walkthrough: a guided tour of the app with pretend data -->
-            <button data-tour="tour-btn" @click="startTour" class="mt-3 w-full px-4 py-3 flex items-center gap-3 text-left bg-surface border border-dashed border-ink/20 rounded-2xl hover:border-ink/35 transition-colors cursor-pointer">
-                <div class="w-9 h-9 rounded-lg bg-brand-soft flex items-center justify-center shrink-0 text-brand-ink">
-                    <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
-                </div>
-                <div class="flex-1 min-w-0">
-                    <div class="text-[15px] font-medium text-ink leading-5">Take the tour</div>
-                    <div class="text-[13px] text-ink-3 leading-5 truncate">New to the team? See how the app works</div>
-                </div>
-                <svg class="w-4 h-4 text-ink-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-            </button>
-
             <button @click="screen = 'feedback'" class="mt-auto pt-10 mx-auto flex items-center gap-2 text-[13px] text-ink-3 hover:text-ink-2 transition-colors cursor-pointer">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
                 Report a bug or suggest a feature
@@ -215,7 +199,7 @@
 
         <main v-else-if="screen === 'apps'" class="flex flex-col flex-1 px-5 pt-6 pb-10">
             <!-- SCREEN: HELPFUL APPS -->
-            <button @click="screen = 'home'" class="mb-6 self-start flex items-center gap-1 text-[13px] text-ink-2 hover:text-ink transition-colors cursor-pointer">
+            <button @click="screen = 'home'" class="mb-6 self-start flex items-center gap-1 text-sm text-ink-2 hover:text-ink transition-colors cursor-pointer">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
                 Back
             </button>
@@ -248,7 +232,7 @@
 
         <main v-else-if="screen === 'feedback'" class="flex flex-col flex-1 px-5 pt-6 pb-8">
             <!-- SCREEN: FEEDBACK -->
-            <button @click="screen = 'home'" class="mb-6 self-start flex items-center gap-1 text-[13px] text-ink-2 hover:text-ink transition-colors cursor-pointer">
+            <button @click="screen = 'home'" class="mb-6 self-start flex items-center gap-1 text-sm text-ink-2 hover:text-ink transition-colors cursor-pointer">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
                 Back
             </button>
@@ -260,23 +244,22 @@
                 <textarea v-model="feedbackText" placeholder="What happened, or what would help?" class="w-full flex-1 min-h-[200px] p-4 bg-surface border border-line rounded-xl text-[15px] text-ink placeholder:text-ink-3 focus:outline-none focus:border-brand transition-colors resize-none"></textarea>
 
                 <button @click="submitFeedback" :disabled="!feedbackText.trim() || feedbackSending" :class="['w-full h-12 mt-1 rounded-xl text-[15px] font-medium flex items-center justify-center gap-2 transition-colors cursor-pointer', feedbackSuccess ? 'bg-brand-soft text-brand-ink' : (feedbackText.trim() && !feedbackSending ? 'bg-brand text-white hover:bg-brand-ink' : 'bg-ink/[0.06] text-ink-3 cursor-not-allowed')]">
-                    {{ feedbackSuccess ? 'Sent, thank you' : (feedbackSending ? 'Sending…' : (feedbackError ? 'Try again' : 'Send feedback')) }}
+                    {{ feedbackSuccess ? 'Sent, thank you' : (feedbackSending ? 'Sending…' : 'Send feedback') }}
                     <svg v-if="feedbackSuccess" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
                 </button>
-                <p v-if="feedbackError" class="text-[13px] leading-5 text-alert text-center animate-fade-in">It didn't send. Check the connection and try again</p>
             </div>
         </main>
 
         <main v-else-if="screen === 'troubleshooting'" class="flex flex-col flex-1 px-5 pt-6 pb-10">
             <!-- SCREEN: TROUBLESHOOTING -->
-            <button @click="screen = 'home'" class="mb-6 self-start flex items-center gap-1 text-[13px] text-ink-2 hover:text-ink transition-colors cursor-pointer">
+            <button @click="screen = 'home'" class="mb-6 self-start flex items-center gap-1 text-sm text-ink-2 hover:text-ink transition-colors cursor-pointer">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
                 Back
             </button>
             <p class="text-[13px] text-ink-3 mb-1">Something not working?</p>
             <h1 class="text-2xl font-semibold text-ink mb-6">Troubleshooting</h1>
 
-            <section v-for="(group, gi) in troubleshootGroups" :key="group.label" :data-tour="gi === 0 ? 'troubleshoot' : null" class="mb-8 last:mb-0">
+            <section v-for="group in troubleshootGroups" :key="group.label" class="mb-8 last:mb-0">
                 <h2 class="text-[13px] font-medium text-ink-2 mb-2 px-1">{{ group.label }}</h2>
                 <div class="bg-surface border border-line rounded-2xl divide-y divide-[rgba(28,32,30,0.07)] overflow-hidden">
                     <button v-for="item in group.items" :key="item.id" @click="openTroubleshooter(item)" class="w-full px-4 h-14 flex items-center justify-between gap-3 text-left hover:bg-canvas/70 transition-colors cursor-pointer">
@@ -289,7 +272,7 @@
 
         <main v-else-if="screen === 'tutorials'" class="flex flex-col flex-1 px-5 pt-6 pb-10">
             <!-- SCREEN: VIDEO TUTORIALS -->
-            <button @click="screen = 'home'" class="mb-6 self-start flex items-center gap-1 text-[13px] text-ink-2 hover:text-ink transition-colors cursor-pointer">
+            <button @click="screen = 'home'" class="mb-6 self-start flex items-center gap-1 text-sm text-ink-2 hover:text-ink transition-colors cursor-pointer">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
                 Back
             </button>
@@ -320,7 +303,7 @@
 
         <main v-else-if="screen === 'documents'" class="flex flex-col flex-1 px-5 pt-6 pb-10">
             <!-- SCREEN: DOCUMENTS -->
-            <button @click="screen = 'home'" class="mb-6 self-start flex items-center gap-1 text-[13px] text-ink-2 hover:text-ink transition-colors cursor-pointer">
+            <button @click="screen = 'home'" class="mb-6 self-start flex items-center gap-1 text-sm text-ink-2 hover:text-ink transition-colors cursor-pointer">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
                 Back
             </button>
@@ -353,21 +336,21 @@
             </div>
 
             <div v-else class="text-center py-12">
-                <p class="text-[13px] text-ink-3">{{ documentsList.length ? 'No documents match' : 'Loading documents…' }}</p>
+                <p class="text-sm text-ink-3">{{ documentsList.length ? 'No documents match' : 'Loading documents…' }}</p>
             </div>
         </main>
 
         <main v-else-if="screen === 'user-select'" class="flex flex-col flex-1">
             <!-- SCREEN: USER SELECT -->
             <div class="px-5 pt-6 pb-4 flex-1 flex flex-col min-h-0">
-                <button @click="screen = 'home'" class="mb-6 self-start flex items-center gap-1 text-[13px] text-ink-2 hover:text-ink transition-colors cursor-pointer">
+                <button @click="screen = 'home'" class="mb-6 self-start flex items-center gap-1 text-sm text-ink-2 hover:text-ink transition-colors cursor-pointer">
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
                     Back
                 </button>
                 <p class="text-[13px] text-ink-3 mb-1">Before the service</p>
                 <h1 class="text-2xl font-semibold text-ink mb-6">Who's setting up today?</h1>
 
-                <div data-tour="names" class="bg-surface border border-line rounded-2xl divide-y divide-[rgba(28,32,30,0.07)] overflow-hidden">
+                <div class="bg-surface border border-line rounded-2xl divide-y divide-[rgba(28,32,30,0.07)] overflow-hidden">
                     <button v-for="name in teamMembers" :key="name" @click="selectUser(name)" class="w-full px-4 h-12 flex items-center justify-between text-left hover:bg-canvas/70 transition-colors cursor-pointer">
                         <span class="text-[15px] text-ink">{{ name }}</span>
                         <svg class="w-4 h-4 text-ink-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
@@ -386,17 +369,17 @@
 
         <main v-else-if="screen === 'role'" class="flex flex-col flex-1 px-5 pt-6 pb-8">
             <!-- SCREEN: ROLE -->
-            <button @click="screen = 'user-select'" class="mb-6 self-start flex items-center gap-1 text-[13px] text-ink-2 hover:text-ink transition-colors cursor-pointer">
+            <button @click="screen = 'user-select'" class="mb-6 self-start flex items-center gap-1 text-sm text-ink-2 hover:text-ink transition-colors cursor-pointer">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
                 Back
             </button>
             <p class="text-[13px] text-ink-3 mb-1">{{ currentName }}</p>
             <h1 class="text-2xl font-semibold text-ink mb-6">What are you on today?</h1>
 
-            <div data-tour="roles" class="flex flex-col gap-3">
+            <div class="flex flex-col gap-3">
                 <button v-for="r in roleOptions" :key="r.id" @click="prepareRoleSelection(r.id)" class="w-full bg-surface border border-line hover:border-ink/20 rounded-2xl p-5 text-left flex items-center gap-4 transition-colors cursor-pointer">
                     <div class="w-11 h-11 rounded-[10px] bg-brand-soft text-brand-ink flex items-center justify-center shrink-0">
-                        <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" v-html="r.icon"></svg>
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" v-html="r.icon"></svg>
                     </div>
                     <div class="flex-1">
                         <div class="text-lg font-semibold text-ink leading-6">{{ r.title }}</div>
@@ -409,7 +392,7 @@
 
         <main v-else-if="screen === 'streaming'" class="flex flex-col flex-1 px-5 pt-6 pb-8">
             <!-- SCREEN: STREAMING QUESTION -->
-            <button @click="screen = 'role'" class="mb-6 self-start flex items-center gap-1 text-[13px] text-ink-2 hover:text-ink transition-colors cursor-pointer">
+            <button @click="screen = 'role'" class="mb-6 self-start flex items-center gap-1 text-sm text-ink-2 hover:text-ink transition-colors cursor-pointer">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
                 Back
             </button>
@@ -417,9 +400,9 @@
             <h1 class="text-2xl font-semibold text-ink mb-2">Are we streaming today?</h1>
             <p class="text-[15px] text-ink-2 mb-6">It's on the service handout. The checklist changes to match.</p>
 
-            <div data-tour="streaming" class="bg-surface border border-line rounded-2xl divide-y divide-[rgba(28,32,30,0.07)] overflow-hidden">
+            <div class="bg-surface border border-line rounded-2xl divide-y divide-[rgba(28,32,30,0.07)] overflow-hidden">
                 <button @click="selectRole(roleToSelect, 'yes')" class="w-full px-4 h-16 flex items-center gap-3 text-left hover:bg-canvas/70 transition-colors cursor-pointer">
-                    <svg class="w-[18px] h-[18px] text-ink-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/></svg>
+                    <svg class="w-5 h-5 text-ink-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/></svg>
                     <div class="flex-1">
                         <div class="text-[15px] font-medium text-ink leading-5">Yes, streaming</div>
                         <div class="text-[13px] text-ink-3 leading-5">YouTube, Boxcast and the other venues</div>
@@ -427,7 +410,7 @@
                     <svg class="w-4 h-4 text-ink-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
                 </button>
                 <button @click="selectRole(roleToSelect, 'no')" class="w-full px-4 h-16 flex items-center gap-3 text-left hover:bg-canvas/70 transition-colors cursor-pointer">
-                    <svg class="w-[18px] h-[18px] text-ink-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+                    <svg class="w-5 h-5 text-ink-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
                     <div class="flex-1">
                         <div class="text-[15px] font-medium text-ink leading-5">No, in-house only</div>
                         <div class="text-[13px] text-ink-3 leading-5">Grand Hall, Lomond and reception</div>
@@ -439,9 +422,9 @@
 
         <main v-else-if="screen === 'list'" class="flex flex-col flex-1">
             <!-- SCREEN: CHECKLIST -->
-            <div data-tour="progress" class="sticky top-14 bg-canvas/95 backdrop-blur-md border-b border-line z-20 px-5 pt-3 pb-4">
+            <div class="sticky top-14 bg-canvas/95 backdrop-blur-md border-b border-line z-20 px-5 pt-3 pb-4">
                 <div class="flex items-center justify-between mb-3">
-                    <button @click="screen = 'streaming'" class="flex items-center gap-1 text-[13px] text-ink-2 hover:text-ink transition-colors cursor-pointer w-24">
+                    <button @click="screen = 'streaming'" class="flex items-center gap-1 text-sm text-ink-2 hover:text-ink transition-colors cursor-pointer w-24">
                         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
                         Back
                     </button>
@@ -460,14 +443,14 @@
                     </div>
                 </div>
                 <div class="h-1.5 bg-ink/[0.08] rounded-full overflow-hidden">
-                    <div class="h-full bg-brand origin-left transition-transform duration-300 ease-out" :style="{ transform: 'scaleX(' + (progressPercentage / 100) + ')' }"></div>
+                    <div class="h-full bg-brand rounded-full transition-[width] duration-300 ease-out" :style="{ width: progressPercentage + '%' }"></div>
                 </div>
             </div>
 
             <div class="px-4 pb-12 flex-1">
-                <section v-for="(band, bi) in filteredBands" :key="band.label">
+                <section v-for="band in filteredBands" :key="band.label">
                     <!-- Band label as console tape -->
-                    <button :data-tour="bi === 0 ? 'band' : null" @click="toggleAccordion(band.label)" class="w-full flex items-center gap-3 mt-8 mb-3 px-1 cursor-pointer select-none group">
+                    <button @click="toggleAccordion(band.label)" class="w-full flex items-center gap-3 mt-8 mb-3 px-1 cursor-pointer select-none group">
                         <span class="tape">
                             <span v-if="bandParts(band.label).time" class="tape-time">{{ bandParts(band.label).time }}</span>
                             <span>{{ bandParts(band.label).name }}</span>
@@ -480,7 +463,7 @@
                     <div class="grid transition-[grid-template-rows] duration-300 ease-out" :class="collapsedBands[band.label] ? 'grid-rows-[0fr]' : 'grid-rows-[1fr]'" :inert="!!collapsedBands[band.label]">
                     <div class="overflow-hidden">
                     <div :class="['flex flex-col gap-2 pb-px transition-[opacity,transform] duration-200 ease-out', collapsedBands[band.label] ? 'opacity-0 -translate-y-1' : 'opacity-100 translate-y-0']">
-                        <div v-for="step in band.steps" :key="step.id" :data-tour-step="step.id"
+                        <div v-for="step in band.steps" :key="step.id"
                              :class="['rounded-xl border transition-colors duration-200 ease-out cursor-pointer',
                                       focusedStep === step.id ? 'bg-surface border-ink/60' : (isStepChecked(step.id) ? 'bg-transparent border-line' : 'bg-surface border-line hover:border-ink/20')]"
                              @click="handleRowClick(step.id)">
@@ -509,7 +492,7 @@
                                             <div :class="['pt-3 flex flex-col gap-2 transition-opacity duration-200', expandedSteps.includes(step.id) ? 'opacity-100' : 'opacity-0']">
                                                 <p v-if="step.note" class="bg-canvas rounded-lg px-3 py-2 text-[13px] leading-5 text-ink-2">{{ step.note }}</p>
 
-                                                <div v-if="step.phone || step.multiLink || hasDrawerContent(step)" data-tour="step-actions" class="flex flex-wrap gap-2">
+                                                <div v-if="step.phone || step.multiLink || hasDrawerContent(step)" class="flex flex-wrap gap-2">
                                                     <a v-if="step.phone" :href="'tel:' + step.phone.replace(/\s/g, '')" @click.stop class="inline-flex items-center gap-2 h-8 px-3 rounded-lg bg-brand-soft text-brand-ink text-[13px] font-medium hover:bg-[#DCE3E0] transition-colors">
                                                         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
                                                         <span class="tnum">Dial {{ step.phone }}</span>
@@ -543,7 +526,7 @@
                 </section>
 
                 <!-- Coming up after setup -->
-                <section v-if="goTimeSteps.length" data-tour="golive-preview" class="mt-8">
+                <section v-if="goTimeSteps.length" class="mt-8">
                     <div class="flex items-center gap-3 mb-3 px-1">
                         <span class="tape opacity-70"><span class="tape-time">9:40–9:50</span><span>Going live</span></span>
                         <span class="flex-1 h-px bg-line"></span>
@@ -560,7 +543,7 @@
                     </div>
                 </section>
 
-                <div data-tour="finish" class="mt-12 mb-8">
+                <div class="mt-12 mb-8">
                     <button v-if="progressPercentage === 100" @click="finalizeSession" class="w-full h-12 bg-brand hover:bg-brand-ink text-white text-[15px] font-medium rounded-xl flex items-center justify-center gap-2 transition-colors cursor-pointer">
                         Finish setup
                     </button>
@@ -575,7 +558,7 @@
             <!-- SCREEN: BEFORE THE SERVICE -->
             <div class="flex items-center justify-between mb-1">
                 <p class="text-[13px] text-ink-3">{{ roleLabel }} · {{ currentName }}</p>
-                <button data-tour="report-btn" @click="showReport = true" class="flex items-center gap-1 text-[13px] text-ink-2 hover:text-ink transition-colors cursor-pointer">
+                <button @click="showReport = true" class="flex items-center gap-1 text-[13px] text-ink-2 hover:text-ink transition-colors cursor-pointer">
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
                     Setup report
                 </button>
@@ -583,7 +566,7 @@
             <h1 class="mt-1 text-2xl font-semibold text-ink">Practise while you wait</h1>
 
             <!-- Practice videos: swipe through, most useful first -->
-            <section data-tour="practice" class="mt-4 -mx-5">
+            <section class="mt-4 -mx-5">
                 <div class="flex items-baseline justify-between px-6 mb-3">
                     <h2 class="text-[13px] font-medium text-ink-2">Watch before 9:40</h2>
                     <span class="text-xs text-ink-3 tnum">{{ practiceVideos.length }} videos</span>
@@ -614,14 +597,14 @@
             </section>
 
             <!-- Going-live steps: a reminder list, not timed or reported -->
-            <section v-if="goTimeSteps.length" data-tour="golive" class="mt-10">
+            <section v-if="goTimeSteps.length" class="mt-10">
                 <div class="flex items-center gap-3 mb-3 px-1">
                     <span class="tape"><span class="tape-time">9:40–9:50</span><span>Going live</span></span>
                     <span class="flex-1 h-px bg-line"></span>
                     <span :class="['text-xs tnum transition-colors duration-300', goTimeChecked.length === goTimeSteps.length ? 'text-brand-ink' : 'text-ink-3']">{{ goTimeChecked.length }}/{{ goTimeSteps.length }}</span>
                 </div>
                 <div class="flex flex-col gap-2">
-                    <div v-for="step in goTimeSteps" :key="step.id" :data-tour-step="step.id" @click="toggleGoTime(step.id)"
+                    <div v-for="step in goTimeSteps" :key="step.id" @click="toggleGoTime(step.id)"
                          :class="['rounded-xl border p-4 flex items-start gap-3 cursor-pointer transition-colors duration-200 ease-out', goTimeChecked.includes(step.id) ? 'bg-transparent border-line' : 'bg-surface border-line hover:border-ink/20']">
                         <span :class="['w-6 h-6 rounded-full border-[1.5px] shrink-0 flex items-center justify-center transition-colors duration-150 ease-out', goTimeChecked.includes(step.id) ? 'bg-brand border-brand text-white check-pop' : 'border-ink/25 bg-surface']">
                             <svg v-if="goTimeChecked.includes(step.id)" class="w-3.5 h-3.5 check-draw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
@@ -667,7 +650,7 @@
                 <h2 class="text-2xl font-semibold text-ink mb-5">{{ roleLabel }} is set up</h2>
 
                 <!-- Moment: the setup report slip -->
-                <div class="bg-surface border border-line rounded overflow-hidden shadow-[0_1px_2px_rgba(28,32,30,0.04),0_8px_24px_-12px_rgba(28,32,30,0.12)]">
+                <div class="bg-surface border border-line rounded-2xl overflow-hidden shadow-[0_1px_2px_rgba(28,32,30,0.04),0_8px_24px_-12px_rgba(28,32,30,0.12)]">
                     <div class="flex items-center justify-between px-5 pt-5 pb-4">
                         <span class="tape">Setup report</span>
                         <span class="text-xs text-ink-3 tnum">{{ todayLabel }}</span>
@@ -695,7 +678,7 @@
 
                 <!-- Prompt: there's more to do -->
                 <div v-if="goTimeSteps.length" class="mt-4 rounded-xl bg-brand-soft p-4 flex items-start gap-3">
-                    <svg class="w-[18px] h-[18px] text-brand-ink shrink-0 mt-[3px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    <svg class="w-5 h-5 text-brand-ink shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
                     <div>
                         <p class="text-[15px] font-medium text-brand-ink leading-6">{{ goTimeSteps.length }} more steps before the service</p>
                         <p class="text-[13px] text-brand-ink/80 leading-5">Going live runs from 9:40 to 9:50. The steps are waiting underneath this report.</p>
@@ -715,29 +698,6 @@
             </div>
         </div>
         </transition>
-
-        <!-- OVERLAY: WALKTHROUGH TOUR. Blocks taps on the app underneath, so nothing real can be ticked, sent or opened -->
-        <div v-if="tourActive" class="fixed inset-0 z-[60]" role="dialog" aria-modal="true" aria-label="App tour">
-            <div :class="['absolute inset-0 transition-colors duration-200', tourRect ? 'bg-transparent' : 'bg-ink/55']"></div>
-            <div v-if="tourRect" class="tour-spot absolute rounded-xl pointer-events-none" :style="tourSpotStyle"></div>
-            <div v-if="tourReady" :key="tourIndex" class="absolute bg-surface rounded-2xl p-5 shadow-[0_16px_48px_-12px_rgba(28,32,30,0.45)] animate-fade-in" :style="tourCardStyle">
-                <div class="flex items-center justify-between mb-3">
-                    <span class="tape"><span class="tape-time">{{ tourIndex + 1 }}/{{ tourSteps.length }}</span><span>Tour</span></span>
-                    <button @click="endTour()" class="h-8 -mr-2 px-2 text-[13px] text-ink-3 hover:text-ink-2 transition-colors cursor-pointer">End tour</button>
-                </div>
-                <h2 class="text-lg font-semibold text-ink leading-6">{{ currentTourStep.title }}</h2>
-                <p class="mt-1 text-[15px] leading-6 text-ink-2">{{ currentTourStep.text }}</p>
-                <div class="mt-3 h-1 bg-ink/[0.08] rounded-full overflow-hidden">
-                    <div class="h-full bg-brand origin-left transition-transform duration-300 ease-out" :style="{ transform: 'scaleX(' + ((tourIndex + 1) / tourSteps.length) + ')' }"></div>
-                </div>
-                <div class="mt-4 flex gap-2">
-                    <button v-if="tourIndex > 0" @click="goToTourStep(tourIndex - 1)" class="h-11 px-4 rounded-xl border border-line text-[15px] text-ink-2 hover:text-ink hover:bg-canvas transition-colors cursor-pointer">Back</button>
-                    <button @click="tourIndex === tourSteps.length - 1 ? endTour() : goToTourStep(tourIndex + 1)" class="flex-1 h-11 rounded-xl bg-brand hover:bg-brand-ink text-white text-[15px] font-medium transition-colors cursor-pointer">
-                        {{ tourIndex === tourSteps.length - 1 ? 'Done' : 'Next' }}
-                    </button>
-                </div>
-            </div>
-        </div>
 
         <!-- OVERLAY: HELP DRAWER -->
         <div v-if="activeHelpStep" class="fixed inset-0 z-50 flex items-end justify-center pointer-events-none">
@@ -803,7 +763,7 @@
                                 <!-- Band rota -->
                                 <div v-if="activeHelpStep.isRotaLink" class="rounded-xl border border-line p-4 mb-3">
                                     <h3 class="text-[15px] font-medium text-ink mb-1">Who's on band?</h3>
-                                    <p class="text-[13px] text-ink-3 mb-3">Open the rota to see this week's team</p>
+                                    <p class="text-[13px] text-ink-3 mb-3">Open the rota to see this week's team.</p>
                                     <button v-if="latestRotaPdf" @click="previewPdf(latestRotaPdf)" class="w-full h-11 px-4 rounded-lg bg-canvas hover:bg-ink/[0.07] text-ink text-[15px] flex items-center gap-3 transition-colors cursor-pointer">
                                         <span class="font-medium text-[11px] text-ink-2">PDF</span>
                                         <span class="flex-1 text-left truncate">{{ latestRotaPdf.title }}</span>
@@ -906,7 +866,7 @@
                                         </div>
                                     </div>
 
-                                    <p v-if="!showAllRoutes" class="mt-3 text-[13px] text-ink-2">Tap an output to see which input it should show</p>
+                                    <p v-if="!showAllRoutes" class="mt-3 text-[13px] text-ink-2">Tap an output to see which input it should show.</p>
                                     <ul v-else class="mt-3 flex flex-col gap-1 text-[13px] text-ink-2">
                                         <li class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-[2px] bg-[#E0A83A]"></span>Proj (out 1) shows Spare (in 2)</li>
                                         <li class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-[2px] bg-[#5DBB8A]"></span>FBack and Distro (out 2, 3) show Cam (in 3)</li>
@@ -949,7 +909,7 @@
                                             {{ opt.label }}
                                         </button>
                                         <button v-if="currentWizardNode.type" @click="handleResolution(currentWizardNode.type)" :class="['w-full h-12 rounded-xl text-[15px] font-medium text-white transition-colors cursor-pointer', currentWizardNode.type === 'success' ? 'bg-brand hover:bg-brand-ink' : 'bg-alert hover:bg-[#9A3A31]']">
-                                            {{ currentWizardNode.type === 'success' ? 'Mark step done' : 'Skip for now and tell your lead' }}
+                                            {{ currentWizardNode.type === 'success' ? 'Mark step done' : 'Alert the sound team lead and skip' }}
                                         </button>
                                     </div>
                                 </div>
@@ -988,11 +948,6 @@
                 <div v-if="pdfLoading" class="flex-1 flex flex-col items-center justify-center bg-canvas gap-3">
                     <svg class="w-6 h-6 text-ink-3 animate-spin" viewBox="0 0 24 24" fill="none"><circle class="opacity-20" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle><path d="M22 12a10 10 0 0 0-10-10" stroke="currentColor" stroke-width="3" stroke-linecap="round"></path></svg>
                     <span class="text-[13px] text-ink-3">Opening document…</span>
-                </div>
-                <div v-else-if="pdfError" class="flex-1 flex flex-col items-center justify-center bg-canvas gap-3 px-8 text-center">
-                    <p class="text-[15px] text-ink">This document didn't open</p>
-                    <p class="text-[13px] leading-5 text-ink-3">Check the connection, or download it with the arrow above</p>
-                    <button @click="loadAndRenderPdf(getDirectPdfUrl(activePdf))" class="mt-1 h-10 px-4 rounded-lg border border-line bg-surface text-[13px] text-ink-2 hover:text-ink hover:border-ink/20 transition-colors cursor-pointer">Try again</button>
                 </div>
                 <div v-else class="flex-1 overflow-auto w-full h-full relative bg-[#E4E6E2]"
                      style="-webkit-overflow-scrolling: touch;"
@@ -1128,43 +1083,6 @@
                 { id: 'vis-s-t5', text: "Check stream is running on YouTube using your phone or browser", why: "So you know it’s good to go.", multiLink: { label: "Open YouTube and Tron Church Website", urls: ["https://www.youtube.com/@TronChurch", "https://www.tron.church/live"] }, links: [{ label: "YouTube Channel", desc: "Open Tron Church on YouTube", url: "https://www.youtube.com/@TronChurch" }, { label: "Tron Church Live", desc: "Open the website livestream page", url: "https://www.tron.church/live" }], branch: 'yes' }
             ]
         };
-
-        // Walkthrough tour: each stop shows one screen and highlights one part of it.
-        // The tour runs on a pretend visuals + streaming setup and puts everything back when it ends.
-        const TOUR = [
-            // The basics
-            { screen: 'home', target: '[data-tour="start"]', title: "Start here every Sunday", text: "Tap Setup checklist when you arrive. It takes you through the whole setup step by step, for audio or visuals." },
-            { screen: 'home', target: '[data-tour="more"]', title: "Help is one tap away", text: "Fixes for common problems, training videos, manuals and the band rota, and outside tools like the EQ simulator all live here." },
-            { screen: 'user-select', target: '[data-tour="names"]', title: "Pick your name", text: "Tap your name to start. Not listed? Add it in the box at the bottom." },
-            { screen: 'role', target: '[data-tour="roles"]', title: "Choose what you're on", text: "Audio covers mics, amps, the desk and Lomond. Visuals covers projectors, the switcher, slides and the stream." },
-            { screen: 'streaming', target: '[data-tour="streaming"]', title: "Check the handout", text: "Say whether we're streaming today. The checklist adds or drops steps to match." },
-            { screen: 'list', target: '[data-tour="progress"]', scrollTop: true, title: "Your progress", text: "See how many steps are done. The circular arrow clears the list if you need to start again; tap it twice to confirm." },
-            { screen: 'list', target: '[data-tour="band"]', title: "Steps are grouped by time", text: "Each label shows when to do that group. Tap a label to fold it away." },
-            { screen: 'list', target: '[data-tour-step="{focused}"]', title: "Tick steps off as you go", text: "Tap the circle or the card to tick a step. The next one opens by itself, so you can keep going without scrolling." },
-            { screen: 'list', target: '[data-tour-step="{focused}"] [data-tour="step-actions"]', title: "Extra help on each step", text: "Tap the arrow on a step to open it. You'll see a short note and buttons for extra help. Most steps have Why?, which explains the reason for the step. In the help panel, swipe sideways to move between steps." },
-
-            // Special features on the visuals checklist
-            { screen: 'list', expand: 'vis-pre-0', target: '[data-tour-step="vis-pre-0"]', title: "View photo", text: "Under 'Switch both reception TVs to the upstairs stream', the first step for audio and visuals. Shows a photo of the control panel, with a note on what it should read." },
-            { screen: 'list', expand: 'vis-6', target: '[data-tour-step="vis-6"]', title: "Matrix routes", text: "Under 'Set up matrix switcher'. Opens a drawing of the switcher: tap an output to light up the input it should show, or see every route at once." },
-            { screen: 'list', expand: 'vis-7', target: '[data-tour-step="vis-7"]', title: "Troubleshoot", text: "Here under 'Open up the Pre, During and Post Service slides'. Troubleshoot asks a few questions to walk you through a fix, and points you to the right guide if it still isn't sorted. Steps for the mics, ATEM, Breeze and Lomond have one too." },
-            { screen: 'list', expand: 'vis-s-breeze', target: '[data-tour-step="vis-s-breeze"]', title: "Login details", text: "Under 'Set up Breeze Translate in Safari'. Enter the Sunday team PIN to see the email and password. Ask your lead if you don't know the PIN." },
-            { screen: 'list', expand: 'vis-s-zoom', target: '[data-tour-step="vis-s-zoom"]', title: "Dial button and Zoom login", text: "Under 'Open and start the Zoom call'. Tap Dial to ring the Zoom number straight from your phone. The meeting ID is in the note, and the login opens with the Sunday team PIN." },
-            { screen: 'list', target: '[data-tour="golive-preview"]', title: "Going live comes after", text: "The 9:40 to 9:50 steps are listed here and open up once setup is done." },
-            { screen: 'list', target: '[data-tour="finish"]', title: "Finish setup", text: "When everything is ticked, tap Finish setup. Use Finish early if you have to stop before the end." },
-
-            // Going live (visuals)
-            { screen: 'ready', target: '[data-tour="golive"]', title: "Going live", text: "After setup you land here. Work through these steps between 9:40 and 9:50." },
-            { screen: 'ready', target: '[data-tour-step="vis-s-t5"]', title: "Check the stream in one tap", text: "Under 'Check stream is running on YouTube'. The button opens the Tron Church YouTube channel and the website's live page together." },
-            { screen: 'ready', target: '[data-tour="practice"]', title: "Practise while you wait", text: "Training videos drift past slowly. Tap one to watch it, or swipe to look through them." },
-            { screen: 'ready', target: '[data-tour="report-btn"]', title: "Your setup report", text: "Tap here to see your report again or copy it." },
-
-            // Special features on the audio checklist
-            { screen: 'list', track: 'audio-yes', expand: 'audio-8', target: '[data-tour-step="audio-8"]', title: "On audio: View rota", text: "Under 'Figure out who's on band'. Opens this week's band rota from Documents, so you know which mics to set up." },
-
-            // Wrapping up
-            { screen: 'troubleshooting', target: '[data-tour="troubleshoot"]', title: "All the fixes in one place", text: "Every Troubleshoot guide is also here, so you can find help without opening the checklist." },
-            { screen: 'home', target: '[data-tour="tour-btn"]', title: "That's the tour", text: "Take it again any time from here. Nothing you did in the tour was saved." }
-        ];
 
         const FLOWCHARTS = {
             'audio-7': {
@@ -1314,9 +1232,6 @@
                     pdfFullscreen: false,
                     
                     pdfLoading: false,
-                    pdfError: false,
-                    logoSrc: 'Slide2.svg',
-                    logoFailed: false,
                     pdfPages: [],
                     pdfZoom: 1,
                     isPinching: false,
@@ -1368,7 +1283,7 @@
                     touchStartY: 0,
                     swipeDragX: 0,
                     modalDragY: 0,
-                    swipeTransition: 'transform 0.3s cubic-bezier(0.2, 0, 0, 1)',
+                    swipeTransition: 'transform 0.3s cubic-bezier(0.16, 1, 0.3, 1)',
                     isAtTop: true,
                     closingModal: false,
                     
@@ -1414,14 +1329,6 @@
                     showReport: false,
                     reportTimer: null,
                     practiceCycleTimer: null,
-                    tourSteps: TOUR,
-                    tourActive: false,
-                    tourIndex: 0,
-                    tourReady: false,
-                    tourRect: null,
-                    tourSnapshot: null,
-                    tourTimers: [],
-                    tourRaf: null,
                     practicePos: null,
                     practicePausedUntil: 0,
                     reportCountdown: false,
@@ -1450,24 +1357,8 @@
                 this.replaceHistoryState({ screen: this.screen }, '?screen=' + this.screen);
                 if (this.screen === 'ready') this.startPracticeCycle();
 
-                // Walkthrough: keep the spotlight on its target, and let the keyboard drive it
-                const followTour = () => {
-                    if (!this.tourActive || !this.tourReady || this.tourRaf) return;
-                    this.tourRaf = requestAnimationFrame(() => { this.tourRaf = null; this.measureTour(false); });
-                };
-                window.addEventListener('scroll', followTour, { passive: true });
-                window.addEventListener('resize', followTour);
-                window.addEventListener('keydown', (e) => {
-                    if (!this.tourActive) return;
-                    if (e.key === 'Escape') this.endTour();
-                    else if (e.key === 'ArrowRight' && this.tourIndex < this.tourSteps.length - 1) this.goToTourStep(this.tourIndex + 1);
-                    else if (e.key === 'ArrowLeft' && this.tourIndex > 0) this.goToTourStep(this.tourIndex - 1);
-                });
-
                 window.addEventListener('popstate', (e) => {
                     this.isPopState = true;
-                    // Back button during the tour ends it
-                    if (this.tourActive) this.endTour(true);
                     
                     if (e.state && e.state.screen) {
                         this.screen = e.state.screen;
@@ -1495,7 +1386,7 @@
                     if (newVal === 'ready') this.startPracticeCycle(); else this.stopPracticeCycle();
                     const depth = { home: 0, apps: 1, feedback: 1, troubleshooting: 1, tutorials: 1, documents: 1, 'user-select': 1, role: 2, streaming: 3, list: 4, ready: 5 };
                     this.navDir = newVal === 'home' ? 'fade' : ((depth[newVal] ?? 0) >= (depth[oldVal] ?? 0) ? 'forward' : 'back');
-                    if (!this.isPopState && !this.tourActive && newVal !== oldVal) {
+                    if (!this.isPopState && newVal !== oldVal) {
                         this.pushHistoryState({ screen: newVal }, '?screen=' + newVal);
                     }
                     this.saveState();
@@ -1575,24 +1466,6 @@
                 }
             },
             computed: {
-                currentTourStep() {
-                    return this.tourSteps[this.tourIndex] || {};
-                },
-                tourSpotStyle() {
-                    const r = this.tourRect, pad = 6;
-                    return { top: (r.top - pad) + 'px', left: (r.left - pad) + 'px', width: (r.width + pad * 2) + 'px', height: (r.height + pad * 2) + 'px' };
-                },
-                tourCardStyle() {
-                    const vw = window.innerWidth, vh = window.innerHeight;
-                    const w = Math.min(360, vw - 32);
-                    const r = this.tourRect;
-                    if (!r) return { width: w + 'px', left: ((vw - w) / 2) + 'px', top: '50%', transform: 'translateY(-50%)' };
-                    const left = Math.min(Math.max(r.left + r.width / 2 - w / 2, 16), vw - w - 16);
-                    const room = 260; // about the height of the card
-                    if (vh - (r.top + r.height) >= room) return { width: w + 'px', left: left + 'px', top: (r.top + r.height + 18) + 'px' };
-                    if (r.top >= room) return { width: w + 'px', left: left + 'px', bottom: (vh - r.top + 18) + 'px' };
-                    return { width: w + 'px', left: left + 'px', bottom: '16px' };
-                },
                 goTimeSteps() {
                     return (GO_TIME[this.role] || []).filter(s => !s.branch || s.branch === this.streaming);
                 },
@@ -1721,7 +1594,7 @@
                     if (this.isSwipingY) {
                         return { transform: `translateY(${this.modalDragY}px)`, transition: 'none' };
                     }
-                    return { transform: '', transition: 'transform 0.3s cubic-bezier(0.2, 0, 0, 1)' };
+                    return { transform: '', transition: 'transform 0.3s cubic-bezier(0.16, 1, 0.3, 1)' };
                 },
                 carouselStyle() {
                     return {
@@ -1736,7 +1609,6 @@
                 // LocalStorage State Management & Isolation
                 // ==========================================
                 saveState() {
-                    if (this.tourActive) return; // the tour never touches saved progress
                     const state = {
                         screen: this.screen,
                         currentName: this.currentName,
@@ -1787,7 +1659,6 @@
                     } catch(e) {}
                 },
                 syncTrackData() {
-                    if (this.tourActive) return;
                     if (!this.role || !this.streaming) return;
                     const trackKey = `${this.role}-${this.streaming}`;
                     this.tracksProgress[trackKey] = {
@@ -1847,7 +1718,6 @@
                 },
                 async loadAndRenderPdf(url) {
                     this.pdfLoading = true;
-                    this.pdfError = false;
                     this.pdfPages = [];
                     this.pdfZoom = 1;
                     this.initialScrollLeft = 0;
@@ -1871,7 +1741,7 @@
                         }
                     } catch (error) {
                         console.error("PDF Rendering Error:", error);
-                        this.pdfError = true;
+                        alert("Could not load PDF document.");
                     } finally {
                         this.pdfLoading = false;
                     }
@@ -2029,7 +1899,6 @@
                     if (!this.feedbackText.trim()) return;
                     this.feedbackSending = true;
                     this.feedbackSuccess = false;
-                    this.feedbackError = false;
 
                     const rawDateString = new Date().toLocaleDateString('en-GB');
                     const formattedSubjectDate = rawDateString.replace(/\//g, '-');
@@ -2056,7 +1925,7 @@
                     } catch (error) {
                         console.error("EmailJS payload transfer failure:", error);
                         this.feedbackSending = false;
-                        this.feedbackError = true;
+                        alert("Failed to send feedback. Please check your connection or try again later.");
                     }
                 },
                 
@@ -2158,11 +2027,11 @@
                         this.swipeDragX = swipedDirection === 1 ? (window.innerWidth || 400) : -(window.innerWidth || 400);
                         
                         setTimeout(() => {
-                            this.swipeTransition = 'transform 0.3s cubic-bezier(0.2, 0, 0, 1)';
+                            this.swipeTransition = 'transform 0.3s cubic-bezier(0.16, 1, 0.3, 1)';
                             this.swipeDragX = 0;
                         }, 20);
                     } else {
-                        this.swipeTransition = 'transform 0.3s cubic-bezier(0.2, 0, 0, 1)';
+                        this.swipeTransition = 'transform 0.3s cubic-bezier(0.16, 1, 0.3, 1)';
                         this.swipeDragX = 0;
                     }
 
@@ -2526,116 +2395,6 @@
                         this.$nextTick(() => { this.showReport = false; });
                     }, 3000);
                 },
-                // ==========================================
-                // Walkthrough tour
-                // ==========================================
-                onLogoError() {
-                    // Some uploads end in .SVG; try that once before falling back to the typed wordmark
-                    if (this.logoSrc === 'Slide2.svg') this.logoSrc = 'Slide2.SVG';
-                    else this.logoFailed = true;
-                },
-                startTour() {
-                    if (this.tourActive) return;
-                    // Remember everything the tour is about to borrow, so it can all be put back
-                    this.tourSnapshot = JSON.parse(JSON.stringify({
-                        currentName: this.currentName, role: this.role, roleToSelect: this.roleToSelect, streaming: this.streaming,
-                        checkedSteps: this.checkedSteps, stepDurations: this.stepDurations, stepCompletionTimes: this.stepCompletionTimes,
-                        elapsedSeconds: this.elapsedSeconds, startedAt: this.startedAt, firstTickAt: this.firstTickAt, prepDoneAt: this.prepDoneAt,
-                        finishedAt: this.finishedAt, expandedSteps: this.expandedSteps, focusedStep: this.focusedStep,
-                        collapsedBands: this.collapsedBands, goTimeChecked: this.goTimeChecked, lastReport: this.lastReport, reportStatus: this.reportStatus
-                    }));
-                    this.activeHelpStep = null; this.activePdf = null; this.activeVideoId = null; this.showReport = false;
-                    this.tourActive = true;
-                    // Pretend setup: visuals with streaming shows the most features
-                    this.currentName = 'New volunteer';
-                    this.role = 'visuals'; this.roleToSelect = 'visuals'; this.streaming = 'yes';
-                    this.checkedSteps = []; this.stepDurations = {}; this.stepCompletionTimes = {};
-                    this.elapsedSeconds = 0; this.startedAt = Date.now(); this.firstTickAt = null; this.prepDoneAt = null; this.finishedAt = null;
-                    this.expandedSteps = []; this.focusedStep = null; this.collapsedBands = {}; this.goTimeChecked = [];
-                    this.pushHistoryState({ screen: this.screen, tour: true }, window.location.href);
-                    this.goToTourStep(0);
-                },
-                goToTourStep(i) {
-                    this.tourTimers.forEach(clearTimeout);
-                    this.tourTimers = [];
-                    this.tourIndex = i;
-                    this.tourReady = false;
-                    const step = this.tourSteps[i];
-                    let wait = 80;
-                    // Pretend track for this stop: visuals with streaming unless it says otherwise
-                    const [tourRole, tourStreaming] = (step.track || 'visuals-yes').split('-');
-                    const trackChanged = this.role !== tourRole || this.streaming !== tourStreaming;
-                    if (trackChanged) {
-                        this.role = tourRole; this.roleToSelect = tourRole; this.streaming = tourStreaming;
-                        this.checkedSteps = []; this.expandedSteps = []; this.focusedStep = null; this.goTimeChecked = [];
-                        this.tourRect = null;
-                        wait = 320;
-                    }
-                    if (this.screen !== step.screen) {
-                        this.tourRect = null;
-                        this.screen = step.screen;
-                        wait = 420; // let the page change finish
-                    }
-                    if (step.screen === 'list') {
-                        this.collapsedBands = {};
-                        if (step.expand) {
-                            // Open just the step this stop is about, so its buttons show
-                            this.expandedSteps = [step.expand];
-                            this.focusedStep = step.expand;
-                        } else {
-                            this.focusFirstUncheckedStep();
-                            this.expandedSteps = this.focusedStep ? [this.focusedStep] : [];
-                        }
-                        wait = Math.max(wait, 300);
-                    }
-                    this.tourTimers.push(setTimeout(() => {
-                        this.$nextTick(() => {
-                            this.measureTour(true);
-                            this.tourReady = true;
-                            // Measure again once anything opening (like a step's details) has settled
-                            this.tourTimers.push(setTimeout(() => this.measureTour(false), 380));
-                        });
-                    }, wait));
-                },
-                measureTour(scroll) {
-                    if (!this.tourActive) return;
-                    const step = this.tourSteps[this.tourIndex];
-                    const el = document.querySelector(step.target.replace('{focused}', this.focusedStep || ''));
-                    if (!el) { this.tourRect = null; return; }
-                    if (scroll) {
-                        const vh = window.innerHeight;
-                        let r = el.getBoundingClientRect();
-                        let y = 0;
-                        if (!step.scrollTop) {
-                            // Tall parts sit near the top; short ones a little above the middle, leaving room for the card
-                            const want = r.height > vh * 0.4 ? 72 : Math.max(72, (vh - r.height) / 2 - 90);
-                            y = Math.max(0, window.scrollY + r.top - want);
-                        }
-                        window.scrollTo(0, y);
-                    }
-                    const r = el.getBoundingClientRect();
-                    this.tourRect = { top: r.top, left: r.left, width: r.width, height: r.height };
-                },
-                endTour(fromPop) {
-                    if (!this.tourActive) return;
-                    this.tourTimers.forEach(clearTimeout);
-                    this.tourTimers = [];
-                    if (this.tourSnapshot) Object.assign(this, this.tourSnapshot);
-                    this.tourSnapshot = null;
-                    this.tourReady = false;
-                    this.tourRect = null;
-                    this.screen = 'home';
-                    window.scrollTo(0, 0);
-                    // Switch the tour off after the screen change, so it isn't added to history or saved half-way
-                    this.$nextTick(() => {
-                        this.tourActive = false;
-                        this.saveState();
-                        if (!fromPop && window.history.state?.tour) {
-                            this.isPopState = true;
-                            window.history.back();
-                        }
-                    });
-                },
                 startPracticeCycle() {
                     this.stopPracticeCycle();
                     try { if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return; } catch (e) {}
@@ -2741,4 +2500,4 @@
         }).mount('#app');
     </script>
 </body>
-</html>
+    </html>
