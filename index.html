@@ -426,13 +426,10 @@
                         <p class="text-xs text-ink-3 leading-4">{{ currentName }} · {{ streaming === 'yes' ? 'Streaming' : 'In-house only' }}</p>
                     </div>
                     <div class="w-24 flex items-center justify-end gap-1">
-                        <template v-if="!confirmClear">
-                            <span class="text-[13px] text-ink-2 tnum">{{ checkedSteps.length }}/{{ totalSteps }}</span>
-                            <button @click="checkedSteps.length && clearChecklist()" :aria-disabled="!checkedSteps.length" aria-label="Clear checklist" title="Clear checklist" :class="['w-8 h-8 -mr-2 flex items-center justify-center rounded-lg transition-colors', checkedSteps.length ? 'text-ink-2 hover:text-ink hover:bg-ink/[0.05] cursor-pointer' : 'text-ink-3 opacity-40 cursor-default']">
-                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
-                            </button>
-                        </template>
-                        <button v-else @click="clearChecklist" class="h-8 px-2.5 -mr-1 rounded-lg bg-alert-soft text-alert text-[13px] font-medium whitespace-nowrap animate-fade-in cursor-pointer">Clear all?</button>
+                        <span class="text-[13px] text-ink-2 tnum">{{ checkedSteps.length }}/{{ totalSteps }}</span>
+                        <button @click="checkedSteps.length && clearChecklist()" :aria-disabled="!checkedSteps.length" aria-label="Clear checklist" title="Clear checklist" :class="['w-8 h-8 -mr-2 flex items-center justify-center rounded-lg transition-colors', checkedSteps.length ? 'text-ink-2 hover:text-ink hover:bg-ink/[0.05] cursor-pointer' : 'text-ink-3 opacity-40 cursor-default']">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                        </button>
                     </div>
                 </div>
                 <div class="h-1.5 bg-ink/[0.08] rounded-full overflow-hidden">
@@ -1326,8 +1323,6 @@
                     practicePausedUntil: 0,
                     reportCountdown: false,
                     reportAutoClosing: false,
-                    confirmClear: false,
-                    confirmClearTimer: null,
                     reportError: '',
                     lastReport: null,
                     selectedOutput: 4, 
@@ -2193,15 +2188,6 @@
                     try { if (window.navigator?.vibrate) window.navigator.vibrate(40); } catch (e) {}
                 },
                 clearChecklist() {
-                    // Two taps, so a stray tap can't wipe someone's progress
-                    if (!this.confirmClear) {
-                        this.confirmClear = true;
-                        clearTimeout(this.confirmClearTimer);
-                        this.confirmClearTimer = setTimeout(() => { this.confirmClear = false; }, 3000);
-                        return;
-                    }
-                    clearTimeout(this.confirmClearTimer);
-                    this.confirmClear = false;
                     this.checkedSteps = [];
                     this.stepDurations = {};
                     this.stepCompletionTimes = {};
